@@ -1,0 +1,17 @@
+{
+  "experiment": "rq1_forecaster_phase0",
+  "timestamp_utc": "20261204T054657Z",
+  "seeds": [
+    7,
+    17,
+    27,
+    37,
+    47
+  ],
+  "failed_or_aborted": [
+    7
+  ],
+  "status": "aborted",
+  "finished_utc": "2026-12-04T06:10:34.141385+00:00",
+  "reason": "The initial full-budget trial was stopped before producing metrics while configuring a practical five-seed run."
+}

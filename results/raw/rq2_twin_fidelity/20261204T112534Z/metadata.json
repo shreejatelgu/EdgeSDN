@@ -1,0 +1,116 @@
+{
+  "experiment": "rq2_twin_fidelity",
+  "phase": "2A",
+  "status": "not_run",
+  "source": "simulation",
+  "started_utc": "2026-12-04T11:25:34.427092+00:00",
+  "git_commit": "876fe457d4564eca4fa14d6f6b3d0479574df2ba",
+  "config_sha256": "e21f58412fec5a3054efd6eb5d46dff448935b2d89eab3de99df4a62bc9c4b45",
+  "python": "3.14.4",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "cpu": "",
+  "cpu_count": 16,
+  "ram_bytes": null,
+  "library_versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "PyYAML": "6.0.4",
+    "matplotlib": "3.11.2"
+  },
+  "parameters": {
+    "experiment": "rq2_twin_fidelity",
+    "phase": "2A",
+    "status": "not_run",
+    "source": "simulation",
+    "seed": 20261204,
+    "pilot": {
+      "protocol": "UDP",
+      "action_type": "REROUTE",
+      "attempted_repetitions": 5,
+      "target_valid_repetitions_after_pilot": 10,
+      "maximum_repetitions": 15,
+      "randomize_repetition_order": true,
+      "traffic_class_id": "EXAM_HALL",
+      "demand_mbps": 25.0,
+      "workload_startup_sec": 5,
+      "workload_duration_sec": 900,
+      "monitoring_window_sec": 180,
+      "live_sample_interval_sec": 15,
+      "measurement_offsets_sec": [
+        15,
+        30,
+        60,
+        120,
+        180
+      ],
+      "cooldown_sec": 30,
+      "recommendation_timeout_sec": 180,
+      "poll_interval_sec": 2,
+      "health_endpoint": "/api/network/status"
+    },
+    "analysis": {
+      "statistical_unit": "repetition",
+      "aggregate_samples_within_repetition": "mean_post_window_minus_baseline",
+      "kpis": [
+        "target_link_util",
+        "avg_latency_ms",
+        "loss_pct"
+      ],
+      "error_metrics": [
+        "MAE",
+        "RMSE",
+        "signed_bias",
+        "MAPE_where_delta_nonzero"
+      ],
+      "packet_loss_error_unit": "percentage_points",
+      "confidence_interval": "95_percent_t_over_repetitions",
+      "utilization_unit": "fraction_of_link_capacity",
+      "latency_unit": "mean_end_to_end_ping_RTT_ms",
+      "loss_unit": "mean_ping_packet_loss_percentage_points",
+      "mape_min_abs_actual_delta": {
+        "target_link_util": 0.01,
+        "avg_latency_ms": 1.0,
+        "loss_pct": 1.0
+      },
+      "missingness_policy": "preserve_NA_and_record_exclusion_reason"
+    },
+    "parameters": {
+      "require_experiment_mode": true,
+      "require_admin": true,
+      "require_manual_approval": true
+    },
+    "required_metadata": [
+      "git_commit",
+      "library_and_tool_versions",
+      "host_cpu_ram",
+      "topology_sha256",
+      "traffic_profile_sha256",
+      "controller_version_or_unavailable",
+      "agent_version",
+      "clock_offset_ms_or_unavailable",
+      "experiment_id"
+    ],
+    "target_valid_repetitions": null,
+    "attempted_repetitions": 5
+  },
+  "environment": {
+    "admin_credentials_present": true,
+    "admin_credential_source": "environment",
+    "experiment_mode_required": true
+  },
+  "ml_predictor": {
+    "active_provider": "ML",
+    "reachable": true,
+    "model_version": "lstm-20261015-1450",
+    "model_type": "LstmForecaster",
+    "is_trained_model": true
+  },
+  "topology_sha256": "d42593852d77b0807933c7f41cffefbcfcba26121f5aa4bd2f23457868814a97",
+  "traffic_profile_sha256": "f4f734d55497d2ddb1c2118ec95cf0fa632a3c2a955337b01cc12d200340dec6",
+  "agent_version": "1.0.0",
+  "controller_version": "unavailable through current controller status endpoint",
+  "clock_offset_ms": -1491.4977550506592,
+  "failure_reason": "RuntimeError: not run: pilot produced no valid repetition-level paired observations",
+  "finished_utc": "2026-12-04T11:33:53.030689+00:00",
+  "final_cleanup": "healthy_baseline"
+}

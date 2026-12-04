@@ -1,0 +1,14 @@
+experiment: sensitivity_overhead
+status: not_run
+source: simulation
+seeds: [7, 17, 27, 37, 47]
+sample_size: null # pilot and power calculation required before confirmatory runs
+sensitivity_factors:
+  forecast_horizon_minutes: [15, 30, 60]
+  event_intensity: [0.25, 0.5, 0.75, 1.0]
+  congestion_threshold: [0.70, 0.80, 0.90]
+  monitoring_interval_seconds: [5, 15, 30]
+  rollback_util_increase_pct: [10, 15, 20]
+overhead_metrics: [cpu_percent, memory_mb, network_bytes, inference_ms, twin_wall_time_seconds, control_plane_latency_ms]
+required_metadata: [cpu_model, logical_cpu_count, ram_bytes, python_version, torch_version, operating_system, topology_hash]
+design: {vary_one_factor_at_a_time: true, preserve_all_configurations: true, baseline_measurement: true}

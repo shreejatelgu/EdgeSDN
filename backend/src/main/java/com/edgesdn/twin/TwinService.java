@@ -40,6 +40,7 @@ public class TwinService {
         flows.addAll(candidateFlows);
         List<MeterSpec> meters = new ArrayList<>(activeMeters);
         meters.addAll(candidateMeters);
-        return agent.simulate(new TwinRequest(flows, meters, traffic, probes, props.getTwin().getDurationSec()));
+        return agent.simulate(new TwinRequest(flows, meters, traffic, probes, props.getTwin().getDurationSec(),
+                "UDP"));
     }
 }

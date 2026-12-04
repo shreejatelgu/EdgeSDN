@@ -1,0 +1,35 @@
+experiment: rq1_forecaster_phase0
+source: simulation
+seeds: [7, 17, 27, 37, 47]
+data:
+  utilization_csv: ml-service/data/util.csv
+  events_csv: ml-service/data/events.csv
+  timezone_offset_minutes: 330
+  provenance: "Existing files; verify provenance before calling results measured"
+split:
+  strategy: chronological_per_link
+  train_boundary: 0.70
+  validation_start: 0.72
+  validation_boundary: 0.85
+  test_start: 0.85
+  purge_minutes: 120
+  window_minutes: 60
+  max_horizon_minutes: 60
+training:
+  epochs_max: 10
+  early_stopping_patience: 3
+  samples_per_epoch: 5000
+  hidden: 32
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  balance_power: 0.5
+  threshold: 0.8
+  primary_loss: equal_weight_pinball_quantiles
+analysis:
+  validation_only_model_selection: true
+  test_evaluations_per_configuration: 1
+  metrics: [mae, pinball, persistence_mae, coverage, congestion_recall]
+  aggregation_unit: seed
+  interval: 95_percent_t_distribution
+  paired_comparison: wilcoxon_holm
+  scope: "Phase 0 baseline audit only; does not compare scheduled-event ablation or early-warning outcomes"

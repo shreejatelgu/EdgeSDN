@@ -1,0 +1,58 @@
+{
+  "status": "failed",
+  "timestamp_utc": "20261204T070640Z",
+  "git_commit": "876fe457d4564eca4fa14d6f6b3d0479574df2ba",
+  "python": "3.13.1 (tags/v3.13.1:0671451, Dec  3 2024, 19:06:28) [MSC v.1942 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "cpu_count": 16,
+  "parameters": {
+    "dataset": "TimeSeries24",
+    "source_type": "institutions",
+    "aggregation": "10_minutes",
+    "data_root": "data/external/cesnet",
+    "output_root": "../results/raw",
+    "summary_root": "../results/summary",
+    "seed": 20261204,
+    "seeds": [
+      20261204,
+      20261205,
+      20261206,
+      20261207,
+      20261208
+    ],
+    "series_count": 32,
+    "train_fraction": 0.7,
+    "validation_fraction": 0.15,
+    "test_fraction": 0.15,
+    "window_steps": 6,
+    "horizons_minutes": [
+      10,
+      30,
+      60
+    ],
+    "target": "n_bytes",
+    "features": [
+      "id_institution",
+      "n_bytes",
+      "n_packets",
+      "n_flows"
+    ],
+    "batch_size": 256,
+    "epochs": 80,
+    "patience": 10,
+    "learning_rate": 0.001,
+    "hidden_size": 64,
+    "device": "cpu"
+  },
+  "library_versions": {
+    "cesnet-tszoo": "2.2.0",
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "torch": "2.15.0",
+    "tables": "3.11.1",
+    "scikit-learn": "1.9.1"
+  },
+  "error": "ValueError('Length of values (41265152) does not match length of index (1289536)')",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\cesnet_export.py\", line 46, in main\n    check_errors=True)\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\.venv-cesnet\\Lib\\site-packages\\cesnet_tszoo\\datasets\\cesnet_dataset.py\", line 658, in get_all_df\n    return self._get_df(dataloader, as_single_dataframe, ts_ids, time_period)\n           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\.venv-cesnet\\Lib\\site-packages\\cesnet_tszoo\\datasets\\cesnet_dataset.py\", line 1717, in _get_df\n    return dataset_loaders.create_single_df_from_dataloader(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        dataloader,\n        ^^^^^^^^^^^\n    ...<7 lines>...\n        True\n        ^^^^\n    )\n    ^\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\.venv-cesnet\\Lib\\site-packages\\cesnet_tszoo\\datasets\\utils\\loaders.py\", line 20, in create_single_df_from_dataloader\n    df = __create_dataframe(merged_data, dataset_metadata, len(ids), feature_names, time_format, include_element_id, include_time)\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\.venv-cesnet\\Lib\\site-packages\\cesnet_tszoo\\datasets\\utils\\loaders.py\", line 99, in __create_dataframe\n    df[DATETIME_TIME_FORMAT] = np.tile(data[TIME_DTYPE_PART], ts_count)\n    ~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\.venv-cesnet\\Lib\\site-packages\\pandas\\core\\frame.py\", line 4322, in __setitem__\n    self._set_item(key, value)\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\.venv-cesnet\\Lib\\site-packages\\pandas\\core\\frame.py\", line 4535, in _set_item\n    value, refs = self._sanitize_column(value)\n                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\.venv-cesnet\\Lib\\site-packages\\pandas\\core\\frame.py\", line 5288, in _sanitize_column\n    com.require_length_match(value, self.index)\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\.venv-cesnet\\Lib\\site-packages\\pandas\\core\\common.py\", line 573, in require_length_match\n    raise ValueError(\n    ...<4 lines>...\n    )\nValueError: Length of values (41265152) does not match length of index (1289536)\n"
+}

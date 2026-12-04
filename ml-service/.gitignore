@@ -1,2 +1,4 @@
 models/
 data/util.csv
+data/external/cesnet/
+.venv-cesnet/

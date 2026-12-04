@@ -1,0 +1,13 @@
+{
+  "experiment": "rq1_forecaster_phase0",
+  "timestamp_utc": "20261204T055326Z",
+  "seeds": [
+    7,
+    17,
+    27,
+    37,
+    47
+  ],
+  "failed_or_aborted": [],
+  "status": "complete"
+}

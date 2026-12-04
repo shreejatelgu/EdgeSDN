@@ -1,0 +1,92 @@
+{
+  "status": "complete",
+  "experiment": "rq1_forecast",
+  "source": "simulation",
+  "run_directory": "C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\results\\raw\\rq1_forecast\\20261204T080733Z",
+  "run_timestamp_utc": "20261204T080733Z",
+  "generated_utc": "2026-12-04T09:11:00.647952+00:00",
+  "git_commit": "876fe457d4564eca4fa14d6f6b3d0479574df2ba",
+  "working_tree_dirty": true,
+  "python": "3.13.1",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "cpu_count": 16,
+  "ram_bytes": 16783495168,
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "torch": "2.15.0",
+    "scipy": "1.18.1",
+    "PyYAML": "6.0.4",
+    "matplotlib": "3.11.2"
+  },
+  "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+  "input_sha256": {
+    "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+    "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+  },
+  "parameters": {
+    "seeds": [
+      7,
+      17,
+      27,
+      37,
+      47
+    ],
+    "horizons_minutes": [
+      15,
+      30,
+      60
+    ],
+    "threshold": 0.8,
+    "ewma_alpha": 0.3,
+    "seasonal_period_minutes": 1440,
+    "test_stride_minutes": 5,
+    "test_windows": 52701,
+    "test_split": "chronological_endpoint_ranges from app.train; same as train/eval_horizons",
+    "paired_unit": "unique test window after averaging absolute errors over five seeds",
+    "interval_ci_unit": "five seed-level metrics; two-sided t interval, df=4",
+    "false_alarm_rate_unit": "false-positive forecast windows per link-day"
+  },
+  "condition_run_status": {
+    "experiment": "rq1_forecast",
+    "timestamp_utc": "20261204T080733Z",
+    "seeds": [
+      7,
+      17,
+      27,
+      37,
+      47
+    ],
+    "conditions": {
+      "events_on": {
+        "seeds": [
+          7,
+          17,
+          27,
+          37,
+          47
+        ],
+        "failed_or_aborted": [],
+        "status": "complete"
+      },
+      "trained_no_events": {
+        "seeds": [
+          7,
+          17,
+          27,
+          37,
+          47
+        ],
+        "failed_or_aborted": [],
+        "status": "complete"
+      }
+    },
+    "failed_or_aborted": [],
+    "status": "complete"
+  },
+  "outputs": {
+    "summary_csv": "C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\results\\summary\\rq1_forecast.csv",
+    "evaluation_raw_dir": "C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\results\\raw\\rq1_forecast\\20261204T080733Z\\evaluation_20261204T085453.061152Z"
+  }
+}

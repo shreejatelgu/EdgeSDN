@@ -1,0 +1,143 @@
+{
+  "experiment": "rq1_forecast",
+  "seed": 7,
+  "source": "simulation",
+  "condition": {
+    "name": "trained_no_events",
+    "scheduled_event_inputs": true,
+    "exclude_types": [
+      "EXAM",
+      "PLACEMENT",
+      "FESTIVAL",
+      "OTHER"
+    ]
+  },
+  "started_utc": "2026-12-04T08:25:07.501574+00:00",
+  "git_commit": "876fe457d4564eca4fa14d6f6b3d0479574df2ba",
+  "versions": {
+    "python": "3.13.1",
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "scipy": "1.18.1",
+    "pyyaml": "6.0.4"
+  },
+  "inputs_sha256": {
+    "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+    "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+  },
+  "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+  "working_tree_dirty": true,
+  "host": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "cpu_count": 16,
+    "ram_bytes": 16783495168
+  },
+  "parameters": {
+    "experiment": "rq1_forecast",
+    "source": "simulation",
+    "seeds": [
+      7,
+      17,
+      27,
+      37,
+      47
+    ],
+    "conditions": [
+      {
+        "name": "events_on",
+        "scheduled_event_inputs": true,
+        "exclude_types": []
+      },
+      {
+        "name": "trained_no_events",
+        "scheduled_event_inputs": true,
+        "exclude_types": [
+          "EXAM",
+          "PLACEMENT",
+          "FESTIVAL",
+          "OTHER"
+        ]
+      }
+    ],
+    "data": {
+      "utilization_csv": "ml-service/data/util.csv",
+      "events_csv": "ml-service/data/events.csv",
+      "timezone_offset_minutes": 330,
+      "provenance": "generated campus simulation; results must be labeled simulation/ablation"
+    },
+    "split": {
+      "strategy": "chronological_per_link",
+      "train_boundary": 0.7,
+      "validation_start": 0.72,
+      "validation_boundary": 0.85,
+      "test_start": 0.85,
+      "purge_minutes": 120,
+      "window_minutes": 60,
+      "max_horizon_minutes": 60
+    },
+    "training": {
+      "epochs_max": 10,
+      "early_stopping_patience": 3,
+      "samples_per_epoch": 5000,
+      "hidden": 32,
+      "learning_rate": 0.0005,
+      "weight_decay": 0.0001,
+      "balance_power": 0.5,
+      "threshold": 0.8,
+      "primary_loss": "equal_weight_pinball_quantiles"
+    },
+    "evaluation": {
+      "ewma_alpha": 0.3,
+      "threshold": 0.8,
+      "horizons_minutes": [
+        15,
+        30,
+        60
+      ],
+      "seasonal_period_minutes": 1440,
+      "stride_minutes": 5,
+      "metrics": [
+        "mae",
+        "rmse",
+        "early_warning_precision",
+        "early_warning_recall",
+        "early_warning_f1",
+        "false_alarms_per_link_day",
+        "mean_lead_minutes",
+        "interval_coverage_q10_q90",
+        "interval_width_q10_q90"
+      ],
+      "paired_wilcoxon_unit": "test_window_after_seed_averaging",
+      "interval": "95_percent_t_over_seeds"
+    },
+    "diagnostics": {
+      "event_window": "any known event in [origin, target_time]",
+      "time_of_day_bins": [
+        [
+          0,
+          6
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          12,
+          18
+        ],
+        [
+          18,
+          24
+        ]
+      ],
+      "png": true
+    }
+  },
+  "status": "complete",
+  "duration_seconds": 208.4268243999686,
+  "finished_utc": "2026-12-04T08:28:36.530875+00:00",
+  "exit_code": 0,
+  "metrics_file": "report.json"
+}

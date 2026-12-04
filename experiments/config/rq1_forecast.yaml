@@ -1,0 +1,49 @@
+experiment: rq1_forecast
+source: simulation
+seeds: [7, 17, 27, 37, 47]
+conditions:
+  - name: events_on
+    scheduled_event_inputs: true
+    exclude_types: []
+  - name: trained_no_events
+    scheduled_event_inputs: true
+    exclude_types: [EXAM, PLACEMENT, FESTIVAL, OTHER]
+data:
+  utilization_csv: ml-service/data/util.csv
+  events_csv: ml-service/data/events.csv
+  timezone_offset_minutes: 330
+  provenance: generated campus simulation; results must be labeled simulation/ablation
+split:
+  strategy: chronological_per_link
+  train_boundary: 0.70
+  validation_start: 0.72
+  validation_boundary: 0.85
+  test_start: 0.85
+  purge_minutes: 120
+  window_minutes: 60
+  max_horizon_minutes: 60
+training:
+  epochs_max: 10
+  early_stopping_patience: 3
+  samples_per_epoch: 5000
+  hidden: 32
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  balance_power: 0.5
+  threshold: 0.8
+  primary_loss: equal_weight_pinball_quantiles
+evaluation:
+  ewma_alpha: 0.30
+  threshold: 0.80
+  horizons_minutes: [15, 30, 60]
+  seasonal_period_minutes: 1440
+  stride_minutes: 5
+  metrics: [mae, rmse, early_warning_precision, early_warning_recall, early_warning_f1,
+            false_alarms_per_link_day, mean_lead_minutes, interval_coverage_q10_q90,
+            interval_width_q10_q90]
+  paired_wilcoxon_unit: test_window_after_seed_averaging
+  interval: 95_percent_t_over_seeds
+diagnostics:
+  event_window: any known event in [origin, target_time]
+  time_of_day_bins: [[0, 6], [6, 12], [12, 18], [18, 24]]
+  png: true

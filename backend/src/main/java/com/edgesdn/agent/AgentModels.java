@@ -28,7 +28,11 @@ public final class AgentModels {
     }
 
     public record TwinRequest(List<FlowSpec> flows, List<MeterSpec> meters, List<TrafficFlow> traffic,
-                              List<ProbePair> probes, int durationSec) {
+                              List<ProbePair> probes, int durationSec, String protocol) {
+        public TwinRequest(List<FlowSpec> flows, List<MeterSpec> meters, List<TrafficFlow> traffic,
+                           List<ProbePair> probes, int durationSec) {
+            this(flows, meters, traffic, probes, durationSec, "UDP");
+        }
     }
 
     public record FlowResult(String tag, String src, String dst, double offeredMbps, Double deliveredMbps,
@@ -49,6 +53,10 @@ public final class AgentModels {
     public record LiveProbeResponse(List<ProbeResult> probes) {
     }
 
-    public record LiveTrafficRequest(List<TrafficFlow> traffic, int durationSec) {
+    public record LiveTrafficRequest(List<TrafficFlow> traffic, int durationSec, String protocol,
+                                     String experimentId) {
+        public LiveTrafficRequest(List<TrafficFlow> traffic, int durationSec) {
+            this(traffic, durationSec, "UDP", null);
+        }
     }
 }

@@ -80,7 +80,8 @@ public class MonitoringService {
 
     private void evaluate(TopologyIndex t, Enforcement e, PolicyConfig p) {
         LiveKpi base = json.read(e.getBaselineKpiJson(), LiveKpi.class);
-        LiveKpi cur = liveKpi.collect(t, e.getTargetLinkId(), EnforcementService.limitedClasses(e));
+        LiveKpi cur = liveKpi.collect(t, e.getTargetLinkId(), EnforcementService.limitedClasses(e),
+                e.getId(), e.getStartedAt(), "post_enforcement_live");
         List<String> reasons = base == null ? new ArrayList<>() : regressions(base, cur, p);
         if (e.isRegressionInjected()) {
             reasons.add("DEMO: synthetic regression injected by administrator (not a measured KPI change)");

@@ -1,0 +1,507 @@
+{
+  "experiment": "rq1_forecast",
+  "run_timestamp_utc": "20261204T080733Z",
+  "source": "simulation",
+  "recorded_utc": "2026-12-04T09:36:26.162299+00:00",
+  "run_status": {
+    "experiment": "rq1_forecast",
+    "timestamp_utc": "20261204T080733Z",
+    "seeds": [
+      7,
+      17,
+      27,
+      37,
+      47
+    ],
+    "conditions": {
+      "events_on": {
+        "seeds": [
+          7,
+          17,
+          27,
+          37,
+          47
+        ],
+        "failed_or_aborted": [],
+        "status": "complete"
+      },
+      "trained_no_events": {
+        "seeds": [
+          7,
+          17,
+          27,
+          37,
+          47
+        ],
+        "failed_or_aborted": [],
+        "status": "complete"
+      }
+    },
+    "failed_or_aborted": [],
+    "status": "complete"
+  },
+  "seeds": [
+    7,
+    17,
+    27,
+    37,
+    47
+  ],
+  "split": {
+    "implementation": "ml-service/app/train.py:chronological_endpoint_ranges",
+    "series_length": 161280,
+    "endpoint_ranges_stop_exclusive": {
+      "train": [
+        59,
+        112836
+      ],
+      "validation": [
+        116301,
+        137028
+      ],
+      "test": [
+        137268,
+        161219
+      ]
+    },
+    "history_minutes": 60,
+    "max_horizon_minutes": 60,
+    "purge_minutes": 120,
+    "test_stride_minutes": 5,
+    "test_windows": 52701,
+    "boundary_note": "target-only chronological boundaries with a 120 minute history/target purge"
+  },
+  "selection": "validation loss only; test used for final evaluation; test did not select architecture or hyperparameters",
+  "conditions": {
+    "events_on": {
+      "7": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1341",
+        "checkpoint_sha256": "3f2e47535cda72bea689f9bfabc51634f5365a7e70a261fd79ca92efb2d2b44e",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "events_on",
+          "scheduled_event_inputs": true,
+          "exclude_types": []
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      },
+      "17": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1344",
+        "checkpoint_sha256": "7c8b2b2ac5771727a6965de108007e65f17456dd6d97ee77c5b53ff22f92c994",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "events_on",
+          "scheduled_event_inputs": true,
+          "exclude_types": []
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      },
+      "27": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1348",
+        "checkpoint_sha256": "5f9140ee35346313d09054a7ccf53dc2e25a96e850f3c79e2802b83ad8b1d1ff",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "events_on",
+          "scheduled_event_inputs": true,
+          "exclude_types": []
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      },
+      "37": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1351",
+        "checkpoint_sha256": "21a7f74d19dc90ea45f30be5d673df7ffb2fc62fd935d78d6d1e2dac6065c54f",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "events_on",
+          "scheduled_event_inputs": true,
+          "exclude_types": []
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      },
+      "47": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1355",
+        "checkpoint_sha256": "8eba515a69faa7210be6eb7e576cb1408c315df76558d6f321206fda5dddc4f6",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "events_on",
+          "scheduled_event_inputs": true,
+          "exclude_types": []
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      }
+    },
+    "trained_no_events": {
+      "7": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1358",
+        "checkpoint_sha256": "1137cfaa1a79b2e2589d92bcd513750f4d02d2b7f9753c59eae77b67ec33c784",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "trained_no_events",
+          "scheduled_event_inputs": true,
+          "exclude_types": [
+            "EXAM",
+            "PLACEMENT",
+            "FESTIVAL",
+            "OTHER"
+          ]
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      },
+      "17": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1401",
+        "checkpoint_sha256": "d361aa81be299b0bb4d6859d0f2d94816cf4b0d2704318435857739c4ad16ceb",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "trained_no_events",
+          "scheduled_event_inputs": true,
+          "exclude_types": [
+            "EXAM",
+            "PLACEMENT",
+            "FESTIVAL",
+            "OTHER"
+          ]
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      },
+      "27": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1405",
+        "checkpoint_sha256": "5d5e08900aaab20d0140caeb421e336923ecc34f4d19807ad4f41da6968b40d8",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "trained_no_events",
+          "scheduled_event_inputs": true,
+          "exclude_types": [
+            "EXAM",
+            "PLACEMENT",
+            "FESTIVAL",
+            "OTHER"
+          ]
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      },
+      "37": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1408",
+        "checkpoint_sha256": "6cbb18e4f4cde12845d935ff7ef85de1e96021b49d323f72b211c87c99aa3303",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "trained_no_events",
+          "scheduled_event_inputs": true,
+          "exclude_types": [
+            "EXAM",
+            "PLACEMENT",
+            "FESTIVAL",
+            "OTHER"
+          ]
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      },
+      "47": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1411",
+        "checkpoint_sha256": "2c19bdd511c7fbfdc18772929030e450670af36518727416dd336c545fa539ad",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "trained_no_events",
+          "scheduled_event_inputs": true,
+          "exclude_types": [
+            "EXAM",
+            "PLACEMENT",
+            "FESTIVAL",
+            "OTHER"
+          ]
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      }
+    }
+  },
+  "configuration_path": "experiments/config/rq1_forecast.yaml",
+  "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+  "checkpoints_and_seed_metadata": {
+    "events_on": {
+      "7": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1341",
+        "checkpoint_sha256": "3f2e47535cda72bea689f9bfabc51634f5365a7e70a261fd79ca92efb2d2b44e",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "events_on",
+          "scheduled_event_inputs": true,
+          "exclude_types": []
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      },
+      "17": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1344",
+        "checkpoint_sha256": "7c8b2b2ac5771727a6965de108007e65f17456dd6d97ee77c5b53ff22f92c994",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "events_on",
+          "scheduled_event_inputs": true,
+          "exclude_types": []
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      },
+      "27": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1348",
+        "checkpoint_sha256": "5f9140ee35346313d09054a7ccf53dc2e25a96e850f3c79e2802b83ad8b1d1ff",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "events_on",
+          "scheduled_event_inputs": true,
+          "exclude_types": []
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      },
+      "37": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1351",
+        "checkpoint_sha256": "21a7f74d19dc90ea45f30be5d673df7ffb2fc62fd935d78d6d1e2dac6065c54f",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "events_on",
+          "scheduled_event_inputs": true,
+          "exclude_types": []
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      },
+      "47": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1355",
+        "checkpoint_sha256": "8eba515a69faa7210be6eb7e576cb1408c315df76558d6f321206fda5dddc4f6",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "events_on",
+          "scheduled_event_inputs": true,
+          "exclude_types": []
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      }
+    },
+    "trained_no_events": {
+      "7": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1358",
+        "checkpoint_sha256": "1137cfaa1a79b2e2589d92bcd513750f4d02d2b7f9753c59eae77b67ec33c784",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "trained_no_events",
+          "scheduled_event_inputs": true,
+          "exclude_types": [
+            "EXAM",
+            "PLACEMENT",
+            "FESTIVAL",
+            "OTHER"
+          ]
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      },
+      "17": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1401",
+        "checkpoint_sha256": "d361aa81be299b0bb4d6859d0f2d94816cf4b0d2704318435857739c4ad16ceb",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "trained_no_events",
+          "scheduled_event_inputs": true,
+          "exclude_types": [
+            "EXAM",
+            "PLACEMENT",
+            "FESTIVAL",
+            "OTHER"
+          ]
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      },
+      "27": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1405",
+        "checkpoint_sha256": "5d5e08900aaab20d0140caeb421e336923ecc34f4d19807ad4f41da6968b40d8",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "trained_no_events",
+          "scheduled_event_inputs": true,
+          "exclude_types": [
+            "EXAM",
+            "PLACEMENT",
+            "FESTIVAL",
+            "OTHER"
+          ]
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      },
+      "37": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1408",
+        "checkpoint_sha256": "6cbb18e4f4cde12845d935ff7ef85de1e96021b49d323f72b211c87c99aa3303",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "trained_no_events",
+          "scheduled_event_inputs": true,
+          "exclude_types": [
+            "EXAM",
+            "PLACEMENT",
+            "FESTIVAL",
+            "OTHER"
+          ]
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      },
+      "47": {
+        "status": "complete",
+        "checkpoint_version": "lstm-20261204-1411",
+        "checkpoint_sha256": "2c19bdd511c7fbfdc18772929030e450670af36518727416dd336c545fa539ad",
+        "config_sha256": "ec77f7ea8966c075089419be31e2f7272b234795d718d43d06d449f038f76ced",
+        "input_sha256": {
+          "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+          "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+        },
+        "condition": {
+          "name": "trained_no_events",
+          "scheduled_event_inputs": true,
+          "exclude_types": [
+            "EXAM",
+            "PLACEMENT",
+            "FESTIVAL",
+            "OTHER"
+          ]
+        },
+        "epochs_trained": null,
+        "best_epoch": null,
+        "unseen_links": null
+      }
+    }
+  },
+  "evaluation_metadata_path": "results/raw/rq1_forecast/20261204T080733Z/evaluation_20261204T085453.061152Z/metadata.json",
+  "evaluation_confidence_interval": "95% two-sided t interval across five seed-level metric values (df=4)",
+  "paired_wilcoxon_unit": "one unique test window after averaging absolute errors over the five seeds; temporal dependence remains",
+  "institution_ids": "not applicable: generated campus simulation links, not CESNET institutions",
+  "all_attempts": [
+    "20261204T080232Z (aborted/incomplete; retained)",
+    "20261204T080733Z (complete)"
+  ]
+}

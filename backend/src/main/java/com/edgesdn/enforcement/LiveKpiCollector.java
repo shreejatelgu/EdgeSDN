@@ -10,6 +10,7 @@ import com.edgesdn.twin.TrafficProfileBuilder;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -20,23 +21,27 @@ import java.util.Set;
 public class LiveKpiCollector {
 
     public record LiveKpi(Instant at, Double targetLinkUtil, Double maxLinkUtil, Double avgLatencyMs,
-                          Double avgProbeLossPct, List<String> warnings) {
+                          Double avgProbeLossPct, Double deliveredMbps, String workloadProtocol,
+                          Double offeredMbps, String experimentId, List<String> warnings) {
     }
 
     private final TelemetryService telemetry;
     private final AgentClient agent;
     private final TrafficProfileBuilder traffic;
     private final EdgeProperties props;
+    private final LiveKpiSampleRepository samples;
 
     public LiveKpiCollector(TelemetryService telemetry, AgentClient agent, TrafficProfileBuilder traffic,
-                            EdgeProperties props) {
+                            EdgeProperties props, LiveKpiSampleRepository samples) {
         this.telemetry = telemetry;
         this.agent = agent;
         this.traffic = traffic;
         this.props = props;
+        this.samples = samples;
     }
 
-    public LiveKpi collect(TopologyIndex t, String targetLinkId, Set<String> excludedClasses) {
+    public LiveKpi collect(TopologyIndex t, String targetLinkId, Set<String> excludedClasses,
+                           Long enforcementId, Instant enforcementStartedAt, String samplePhase) {
         List<String> warnings = new ArrayList<>();
         Map<String, Double> utils = telemetry.latestLinkUtilization();
         if (telemetry.isStale()) {
@@ -59,6 +64,62 @@ public class LiveKpiCollector {
                 warnings.add("Live probe failed: " + e.getMessage());
             }
         }
-        return new LiveKpi(Instant.now(), target, max, latency, loss, warnings);
+        Double delivered = null;
+        Double offered = null;
+        String protocol = null;
+        String experimentId = null;
+        if (props.isExperimentMode()) {
+            try {
+                Map<String, Object> live = agent.liveTrafficStatus();
+                delivered = protectedDelivered(live, excludedClasses);
+                offered = number(live.get("offeredMbps"));
+                Object rawProtocol = live.get("protocol");
+                protocol = rawProtocol == null ? null : rawProtocol.toString();
+                Object rawExperimentId = live.get("experimentId");
+                experimentId = rawExperimentId == null ? null : rawExperimentId.toString();
+            } catch (Exception e) {
+                warnings.add("Live traffic status unavailable: " + e.getMessage());
+            }
+        }
+        Instant at = Instant.now();
+        LiveKpi sample = new LiveKpi(at, target, max, latency, loss, delivered, protocol, offered,
+                experimentId, warnings);
+        if (enforcementId != null) {
+            LiveKpiSample row = new LiveKpiSample();
+            row.setEnforcementId(enforcementId);
+            row.setExperimentId(experimentId);
+            row.setSamplePhase(samplePhase);
+            row.setOffsetSec(enforcementStartedAt == null ? 0 : Math.max(0,
+                    Duration.between(enforcementStartedAt, at).toSeconds()));
+            row.setTargetLinkUtil(target);
+            row.setMaxLinkUtil(max);
+            row.setAvgLatencyMs(latency);
+            row.setLossPct(loss);
+            row.setDeliveredMbps(delivered);
+            row.setWorkloadProtocol(protocol);
+            row.setOfferedMbps(offered);
+            row.setSampledAt(at);
+            samples.save(row);
+        }
+        return sample;
+    }
+
+    private static Double number(Object value) {
+        return value instanceof Number n ? n.doubleValue() : null;
+    }
+
+    private static Double protectedDelivered(Map<String, Object> live, Set<String> excludedClasses) {
+        Object raw = live.get("deliveredByClass");
+        if (raw instanceof Map<?, ?> byClass) {
+            double total = 0;
+            boolean observed = false;
+            for (Map.Entry<?, ?> entry : byClass.entrySet()) {
+                if (excludedClasses.contains(String.valueOf(entry.getKey()))) continue;
+                Double value = number(entry.getValue());
+                if (value != null) { total += value; observed = true; }
+            }
+            return observed ? total : null;
+        }
+        return excludedClasses.isEmpty() ? number(live.get("deliveredMbps")) : null;
     }
 }

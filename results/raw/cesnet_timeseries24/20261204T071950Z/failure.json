@@ -1,0 +1,22 @@
+{
+  "status": "aborted",
+  "source": "measured",
+  "reason": "Stopped after the first horizon and seed while optimizing repeated preprocessing and training runtime; partial prediction artifact retained and excluded from aggregates.",
+  "timestamp_utc": "2026-12-04T07:19:50Z",
+  "parameters": {
+    "seed": 20261204,
+    "horizons_minutes": [
+      10,
+      30,
+      60
+    ],
+    "train_window_stride": 10,
+    "evaluation_window_stride": 10,
+    "epochs": 40,
+    "patience": 5,
+    "hidden_size": 32
+  },
+  "partial_artifacts": [
+    "predictions_10m_seed20261204.csv"
+  ]
+}

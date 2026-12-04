@@ -1,0 +1,13 @@
+experiment: rq4_safeguards
+status: not_run
+source: simulation
+seeds: [7, 17, 27, 37, 47]
+conditions: [gate_and_rollback_enabled, gate_and_rollback_disabled_control]
+sample_size: null # power from pilot episode-level variance
+metrics: [harmful_change_prevention_rate, false_block_rate, rollback_sensitivity, rollback_specificity, detection_delay_seconds, rollback_delay_seconds, residual_harm]
+experiment_controls:
+  default_enabled: false
+  required_environment: EXPERIMENT_MODE=true
+  required_role: ADMIN
+  audit_event_required: true
+  audit_mode_names: [twin_gate_comparison, rollback_fault_injection]

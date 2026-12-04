@@ -1,0 +1,48 @@
+{
+  "experiment": "rq1_forecast",
+  "timestamp_utc": "20261204T080232Z",
+  "seeds": [
+    7,
+    17,
+    27,
+    37,
+    47
+  ],
+  "conditions": {
+    "events_on": {
+      "failed_or_aborted": [
+        7
+      ],
+      "status": "partial",
+      "seeds": [
+        7,
+        17,
+        27,
+        37,
+        47
+      ]
+    },
+    "trained_no_events": {
+      "failed_or_aborted": [
+        7,
+        17,
+        27,
+        37,
+        47
+      ],
+      "status": "not_started",
+      "seeds": [
+        7,
+        17,
+        27,
+        37,
+        47
+      ]
+    }
+  },
+  "failed_or_aborted": [
+    "events_on/seed-7",
+    "training interrupted before remaining conditions"
+  ],
+  "status": "partial"
+}

@@ -1,0 +1,6 @@
+{
+  "status": "aborted",
+  "experiment": "rq1_forecast",
+  "error": "Evaluation interrupted after ten minutes without output artifacts; rerun with thread limiting and progress logging.",
+  "generated_utc": "2026-12-04T08:54:26.6007863Z"
+}

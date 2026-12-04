@@ -1,0 +1,9 @@
+experiment: rq3_closed_loop
+status: not_run
+source: simulation
+seeds: [7, 17, 27, 37, 47]
+conditions: [no_action, fixed_policy, edge_sdn_closed_loop]
+sample_size: null # power from pilot episode-level variance, target power 0.80
+metrics: [congestion_minutes, packet_loss, median_latency_ms, p95_latency_ms, throughput_mbps, recovery_seconds, action_count]
+design: {paired_offered_load_traces: true, randomized_condition_order: true, reset_between_episodes: true}
+analysis: {three_condition_test: friedman, pairwise_test: paired_wilcoxon, correction: holm, effect_sizes: [kendalls_w, cohen_dz, rank_biserial]}

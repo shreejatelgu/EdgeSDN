@@ -1,0 +1,104 @@
+[
+  {
+    "source": "simulation",
+    "n": 5,
+    "seed_unit": 5,
+    "horizon_minutes": 15,
+    "model": "lstm",
+    "mean": 0.01751246191561222,
+    "std": 0.00027283866663344703,
+    "ci95_low": 0.01717368796593555,
+    "ci95_high": 0.017851235865288893
+  },
+  {
+    "source": "simulation",
+    "n": 5,
+    "seed_unit": 5,
+    "horizon_minutes": 15,
+    "model": "persistence",
+    "mean": 0.017129480838775635,
+    "std": 0.0,
+    "ci95_low": 0.017129480838775635,
+    "ci95_high": 0.017129480838775635
+  },
+  {
+    "source": "simulation",
+    "n": 5,
+    "seed_unit": 5,
+    "horizon_minutes": 30,
+    "model": "lstm",
+    "mean": 0.026480840519070625,
+    "std": 0.00019689580405605667,
+    "ci95_low": 0.026236362087776837,
+    "ci95_high": 0.026725318950364414
+  },
+  {
+    "source": "simulation",
+    "n": 5,
+    "seed_unit": 5,
+    "horizon_minutes": 30,
+    "model": "persistence",
+    "mean": 0.026512455195188522,
+    "std": 0.0,
+    "ci95_low": 0.026512455195188522,
+    "ci95_high": 0.026512455195188522
+  },
+  {
+    "source": "simulation",
+    "n": 5,
+    "seed_unit": 5,
+    "horizon_minutes": 60,
+    "model": "lstm",
+    "mean": 0.042411350458860395,
+    "std": 0.0007485207134321593,
+    "ci95_low": 0.041481939237081884,
+    "ci95_high": 0.043340761680638905
+  },
+  {
+    "source": "simulation",
+    "n": 5,
+    "seed_unit": 5,
+    "horizon_minutes": 60,
+    "model": "persistence",
+    "mean": 0.04389233514666557,
+    "std": 0.0,
+    "ci95_low": 0.04389233514666557,
+    "ci95_high": 0.04389233514666557
+  },
+  {
+    "source": "simulation",
+    "n": 5,
+    "horizon_minutes": 15,
+    "comparison": "lstm_minus_persistence",
+    "statistic": 0.0,
+    "p_value": 0.0625,
+    "mean_difference": 0.000382981076836586,
+    "cohen_dz": 1.4036906189367688,
+    "rank_biserial": 1.0,
+    "p_value_holm": 0.1875
+  },
+  {
+    "source": "simulation",
+    "n": 5,
+    "horizon_minutes": 30,
+    "comparison": "lstm_minus_persistence",
+    "statistic": 5.0,
+    "p_value": 0.625,
+    "mean_difference": -3.1614676117897034e-05,
+    "cohen_dz": -0.16056551468662209,
+    "rank_biserial": -0.3333333333333333,
+    "p_value_holm": 0.625
+  },
+  {
+    "source": "simulation",
+    "n": 5,
+    "horizon_minutes": 60,
+    "comparison": "lstm_minus_persistence",
+    "statistic": 0.0,
+    "p_value": 0.0625,
+    "mean_difference": -0.0014809846878051757,
+    "cohen_dz": -1.9785487044366232,
+    "rank_biserial": -1.0,
+    "p_value_holm": 0.1875
+  }
+]

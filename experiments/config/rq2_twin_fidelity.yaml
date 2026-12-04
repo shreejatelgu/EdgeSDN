@@ -1,0 +1,49 @@
+experiment: rq2_twin_fidelity
+phase: 2A
+status: not_run
+source: simulation
+seed: 20261204
+pilot:
+  protocol: UDP
+  action_type: REROUTE
+  attempted_repetitions: 5
+  target_valid_repetitions_after_pilot: 10
+  maximum_repetitions: 15
+  randomize_repetition_order: true
+  traffic_class_id: EXAM_HALL
+  demand_mbps: 25.0
+  workload_startup_sec: 5
+  workload_duration_sec: 900
+  monitoring_window_sec: 180
+  live_sample_interval_sec: 15
+  measurement_offsets_sec: [15, 30, 60, 120, 180]
+  cooldown_sec: 30
+  recommendation_timeout_sec: 180
+  poll_interval_sec: 2
+  health_endpoint: /api/network/status
+analysis:
+  statistical_unit: repetition
+  aggregate_samples_within_repetition: mean_post_window_minus_baseline
+  kpis: [target_link_util, avg_latency_ms, loss_pct]
+  error_metrics: [MAE, RMSE, signed_bias, MAPE_where_delta_nonzero]
+  packet_loss_error_unit: percentage_points
+  confidence_interval: 95_percent_t_over_repetitions
+  utilization_unit: fraction_of_link_capacity
+  latency_unit: mean_end_to_end_ping_RTT_ms
+  loss_unit: mean_ping_packet_loss_percentage_points
+  mape_min_abs_actual_delta: {target_link_util: 0.01, avg_latency_ms: 1.0, loss_pct: 1.0}
+  missingness_policy: preserve_NA_and_record_exclusion_reason
+parameters:
+  require_experiment_mode: true
+  require_admin: true
+  require_manual_approval: true
+required_metadata:
+  - git_commit
+  - library_and_tool_versions
+  - host_cpu_ram
+  - topology_sha256
+  - traffic_profile_sha256
+  - controller_version_or_unavailable
+  - agent_version
+  - clock_offset_ms_or_unavailable
+  - experiment_id

@@ -1,0 +1,333 @@
+{
+  "source": "simulation",
+  "n_test_windows": 52701,
+  "slices": {
+    "overall": {
+      "n": 52701,
+      "mae": 0.029126113280653954,
+      "bias": 0.0038403281942009926,
+      "coverage": 0.905624814203399,
+      "congestion_recall": 0.8028537455410226,
+      "congestion_precision": 0.7900772291130354,
+      "persistence_mae": 0.029178090393543243
+    },
+    "links=unseen": {
+      "n": 9582,
+      "mae": 0.020502783358097076,
+      "bias": 0.004442847799509764,
+      "coverage": 0.9532456689626383,
+      "congestion_recall": 0.0,
+      "congestion_precision": 0.0,
+      "persistence_mae": 0.01959184743463993
+    },
+    "links=seen": {
+      "n": 43119,
+      "mae": 0.03104241192340851,
+      "bias": 0.003706434741616249,
+      "coverage": 0.8950424020346792,
+      "congestion_recall": 0.8040009526077637,
+      "congestion_precision": 0.7911881884227795,
+      "persistence_mae": 0.0313083678483963
+    },
+    "link=a1-d1*": {
+      "n": 4791,
+      "mae": 0.02382580190896988,
+      "bias": 0.004131547175347805,
+      "coverage": 0.9345995964655952,
+      "congestion_recall": 0.0,
+      "congestion_precision": 0.0,
+      "persistence_mae": 0.027423296123743057
+    },
+    "link=a2-d1": {
+      "n": 4791,
+      "mae": 0.01755080558359623,
+      "bias": 0.004190562758594751,
+      "coverage": 0.9671606484380435,
+      "congestion_recall": null,
+      "congestion_precision": null,
+      "persistence_mae": 0.016546837985515594
+    },
+    "link=a3-d2": {
+      "n": 4791,
+      "mae": 0.025651313364505768,
+      "bias": 0.003990918397903442,
+      "coverage": 0.9120573297154386,
+      "congestion_recall": 0.2222222222222222,
+      "congestion_precision": 0.16,
+      "persistence_mae": 0.02736389823257923
+    },
+    "link=a4-d2": {
+      "n": 4791,
+      "mae": 0.05391852557659149,
+      "bias": 0.003259159391745925,
+      "coverage": 0.7605927781256523,
+      "congestion_recall": 0.7020872865275142,
+      "congestion_precision": 0.7429718875502008,
+      "persistence_mae": 0.05149918794631958
+    },
+    "link=a5-d3": {
+      "n": 4791,
+      "mae": 0.021776029840111732,
+      "bias": 0.004343876149505377,
+      "coverage": 0.9674389480275517,
+      "congestion_recall": 0.7254901960784313,
+      "congestion_precision": 0.6065573770491803,
+      "persistence_mae": 0.017646705731749535
+    },
+    "link=a6-d4": {
+      "n": 4791,
+      "mae": 0.04058322682976723,
+      "bias": 0.0032150214537978172,
+      "coverage": 0.8512488694079177,
+      "congestion_recall": 0.7805907172995781,
+      "congestion_precision": 0.7650951199338296,
+      "persistence_mae": 0.04359940066933632
+    },
+    "link=c1-c2": {
+      "n": 4791,
+      "mae": 0.010755419731140137,
+      "bias": 0.004138799384236336,
+      "coverage": 0.9979823279760662,
+      "congestion_recall": null,
+      "congestion_precision": null,
+      "persistence_mae": 0.007820573635399342
+    },
+    "link=c1-d1": {
+      "n": 4791,
+      "mae": 0.021554380655288696,
+      "bias": 0.004070926923304796,
+      "coverage": 0.9463577541223127,
+      "congestion_recall": null,
+      "congestion_precision": 0.0,
+      "persistence_mae": 0.025452202185988426
+    },
+    "link=c1-d2": {
+      "n": 4791,
+      "mae": 0.03920792043209076,
+      "bias": 0.0033522816374897957,
+      "coverage": 0.8456133027203785,
+      "congestion_recall": 0.3939393939393939,
+      "congestion_precision": 0.3939393939393939,
+      "persistence_mae": 0.040059834718704224
+    },
+    "link=c1-d3*": {
+      "n": 4791,
+      "mae": 0.017179762944579124,
+      "bias": 0.004754148423671722,
+      "coverage": 0.9718917414596814,
+      "congestion_recall": null,
+      "congestion_precision": null,
+      "persistence_mae": 0.01176039781421423
+    },
+    "link=c1-d4": {
+      "n": 4791,
+      "mae": 0.048384085297584534,
+      "bias": 0.0027963672764599323,
+      "coverage": 0.8069296597787519,
+      "congestion_recall": 0.8554533508541393,
+      "congestion_precision": 0.8425366695427092,
+      "persistence_mae": 0.05178666487336159
+    },
+    "group=ADMIN": {
+      "n": 23955,
+      "mae": 0.027765583246946335,
+      "bias": 0.0036823356058448553,
+      "coverage": 0.9139358519446183,
+      "congestion_recall": 0.8298731257208766,
+      "congestion_precision": 0.8157596371882087,
+      "persistence_mae": 0.02904113568365574
+    },
+    "group=EXAM_HALL": {
+      "n": 23955,
+      "mae": 0.02773570455610752,
+      "bias": 0.003849642351269722,
+      "coverage": 0.9190983093299937,
+      "congestion_recall": 0.8254625793979564,
+      "congestion_precision": 0.8056603773584906,
+      "persistence_mae": 0.026522750034928322
+    },
+    "group=HOSTEL": {
+      "n": 23955,
+      "mae": 0.03856983780860901,
+      "bias": 0.0033523256424814463,
+      "coverage": 0.8524733876017533,
+      "congestion_recall": 0.8095829195630586,
+      "congestion_precision": 0.8035978314440612,
+      "persistence_mae": 0.038953132927417755
+    },
+    "group=LAB": {
+      "n": 23955,
+      "mae": 0.032916393131017685,
+      "bias": 0.0034986776299774647,
+      "coverage": 0.8827662979197106,
+      "congestion_recall": 0.8226768968456948,
+      "congestion_precision": 0.8075313807531381,
+      "persistence_mae": 0.034126073122024536
+    },
+    "group=LIBRARY": {
+      "n": 23955,
+      "mae": 0.029020583257079124,
+      "bias": 0.0036705322563648224,
+      "coverage": 0.9074236415501287,
+      "congestion_recall": 0.8284398388025331,
+      "congestion_precision": 0.8143746462931523,
+      "persistence_mae": 0.03121642954647541
+    },
+    "event=NONE": {
+      "n": 48374,
+      "mae": 0.02480236440896988,
+      "bias": 0.005005841609090567,
+      "coverage": 0.9207080938796323,
+      "congestion_recall": 0.7432188065099458,
+      "congestion_precision": 0.6327944572748267,
+      "persistence_mae": 0.024762922897934914
+    },
+    "event=EXAM": {
+      "n": 1122,
+      "mae": 0.11370042711496353,
+      "bias": -0.023674406111240387,
+      "coverage": 0.6951871657754011,
+      "congestion_recall": 0.7610256410256411,
+      "congestion_precision": 0.837471783295711,
+      "persistence_mae": 0.11617441475391388
+    },
+    "event=PLACEMENT": {
+      "n": 1398,
+      "mae": 0.05794002488255501,
+      "bias": 0.0018113087862730026,
+      "coverage": 0.7794468288030519,
+      "congestion_recall": 0.9217877094972067,
+      "congestion_precision": 0.9243697478991597,
+      "persistence_mae": 0.059154294431209564
+    },
+    "event=FESTIVAL": {
+      "n": 1452,
+      "mae": 0.07181261479854584,
+      "bias": -0.020340876653790474,
+      "coverage": 0.7467860422405876,
+      "congestion_recall": 0.7608008429926238,
+      "congestion_precision": 0.8223234624145785,
+      "persistence_mae": 0.07224839180707932
+    },
+    "event=OTHER": {
+      "n": 355,
+      "mae": 0.06293478608131409,
+      "bias": 0.03887881338596344,
+      "coverage": 0.6619718309859155,
+      "congestion_recall": 0.9900990099009901,
+      "congestion_precision": 0.7194244604316546,
+      "persistence_mae": 0.06164206936955452
+    },
+    "hours=00-06": {
+      "n": 12672,
+      "mae": 0.007289199158549309,
+      "bias": -0.001986610470339656,
+      "coverage": 0.9974221380471381,
+      "congestion_recall": null,
+      "congestion_precision": null,
+      "persistence_mae": 0.006645212881267071
+    },
+    "hours=06-12": {
+      "n": 13233,
+      "mae": 0.03664281591773033,
+      "bias": 0.00015625605010427535,
+      "coverage": 0.8872515680495731,
+      "congestion_recall": 0.763373190685966,
+      "congestion_precision": 0.8464759246336357,
+      "persistence_mae": 0.038348350673913956
+    },
+    "hours=12-18": {
+      "n": 13464,
+      "mae": 0.03301979973912239,
+      "bias": 0.007087266072630882,
+      "coverage": 0.8975539710833829,
+      "congestion_recall": 0.8512990602542841,
+      "congestion_precision": 0.7821229050279329,
+      "persistence_mae": 0.03174461051821709
+    },
+    "hours=18-24": {
+      "n": 13332,
+      "mae": 0.038488876074552536,
+      "bias": 0.00975643377751112,
+      "coverage": 0.8447594759475947,
+      "congestion_recall": 0.7719950433705081,
+      "congestion_precision": 0.7152698048220436,
+      "persistence_mae": 0.03890138864517212
+    },
+    "congested=1": {
+      "n": 1403,
+      "mae": 0.07711810618638992,
+      "bias": -0.051662009209394455,
+      "coverage": 0.7517224994060346,
+      "congestion_recall": 0.8025619604566973,
+      "congestion_precision": 0.9799387963277797,
+      "persistence_mae": 0.07880492508411407
+    },
+    "congested=0": {
+      "n": 51298,
+      "mae": 0.027813533321022987,
+      "bias": 0.00535831693559885,
+      "coverage": 0.9098340416130584,
+      "congestion_recall": 0.8045602605863192,
+      "congestion_precision": 0.3708708708708709,
+      "persistence_mae": 0.027820799499750137
+    }
+  },
+  "horizons": {
+    "15": {
+      "n": 52701,
+      "mae": 0.017375880852341652,
+      "persistence_mae": 0.017129480838775635,
+      "pinball": 0.007019787095487118,
+      "coverage": 0.9009885960418208,
+      "congestion_recall": 0.8885714285714286,
+      "congestion_precision": 0.8668989547038327
+    },
+    "30": {
+      "n": 52701,
+      "mae": 0.02635391242802143,
+      "persistence_mae": 0.026512455195188522,
+      "pinball": 0.010522627271711826,
+      "coverage": 0.9018234948103452,
+      "congestion_recall": 0.8195435092724679,
+      "congestion_precision": 0.8131634819532909
+    },
+    "60": {
+      "n": 52701,
+      "mae": 0.043648552149534225,
+      "persistence_mae": 0.04389233514666557,
+      "pinball": 0.017065702006220818,
+      "coverage": 0.9140623517580312,
+      "congestion_recall": 0.7006414825374199,
+      "congestion_precision": 0.6898245614035088
+    }
+  },
+  "early_warning": {
+    "episodes": 274,
+    "warned_episodes": 161,
+    "warning_recall": 0.5875912408759124,
+    "mean_lead_minutes": 40.45962732919255,
+    "false_alarms_per_link_day": 4.890689485441672
+  },
+  "flags": [
+    "links=unseen: 80% interval coverage 0.95",
+    "link=a1-d1*: 80% interval coverage 0.93",
+    "link=a2-d1: 80% interval coverage 0.97",
+    "link=a3-d2: 80% interval coverage 0.91",
+    "link=a5-d3: worse than persistence (MAE 0.0218 vs 0.0176)",
+    "link=a5-d3: 80% interval coverage 0.97",
+    "link=c1-c2: worse than persistence (MAE 0.0108 vs 0.0078)",
+    "link=c1-c2: 80% interval coverage 1.00",
+    "link=c1-d1: 80% interval coverage 0.95",
+    "link=c1-d3*: worse than persistence (MAE 0.0172 vs 0.0118)",
+    "link=c1-d3*: 80% interval coverage 0.97",
+    "group=ADMIN: 80% interval coverage 0.91",
+    "group=EXAM_HALL: 80% interval coverage 0.92",
+    "group=LIBRARY: 80% interval coverage 0.91",
+    "event=NONE: 80% interval coverage 0.92",
+    "event=EXAM: 80% interval coverage 0.70",
+    "event=OTHER: 80% interval coverage 0.66",
+    "event=OTHER: systematic error +0.039",
+    "hours=00-06: 80% interval coverage 1.00"
+  ]
+}

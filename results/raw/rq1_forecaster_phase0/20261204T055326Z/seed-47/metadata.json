@@ -1,0 +1,94 @@
+{
+  "experiment": "rq1_forecaster_phase0",
+  "seed": 47,
+  "source": "simulation",
+  "started_utc": "2026-12-04T06:03:38.447910+00:00",
+  "git_commit": "876fe457d4564eca4fa14d6f6b3d0479574df2ba",
+  "versions": {
+    "python": "3.13.1",
+    "torch": "2.15.0+cpu",
+    "numpy": "2.3.3",
+    "pandas": "2.3.2"
+  },
+  "inputs_sha256": {
+    "utilization_csv": "a703c87178ecb202ebe1e16e056580d1e29cee1120575c792fee965f6a39e969",
+    "events_csv": "8f92aa324e62d6e1ea4efef320cf408fec92ea170269b1f0246f2f46732f939b"
+  },
+  "config_sha256": "88884386c10b3aedabfc4be51de89c40ffba0a4e1a8189bd0e914b160410f6ff",
+  "working_tree_dirty": true,
+  "host": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "cpu_count": 16,
+    "ram_bytes": 16783495168
+  },
+  "parameters": {
+    "experiment": "rq1_forecaster_phase0",
+    "source": "simulation",
+    "seeds": [
+      7,
+      17,
+      27,
+      37,
+      47
+    ],
+    "data": {
+      "utilization_csv": "ml-service/data/util.csv",
+      "events_csv": "ml-service/data/events.csv",
+      "timezone_offset_minutes": 330,
+      "provenance": "Existing files; verify provenance before calling results measured"
+    },
+    "split": {
+      "strategy": "chronological_per_link",
+      "train_boundary": 0.7,
+      "validation_start": 0.72,
+      "validation_boundary": 0.85,
+      "test_start": 0.85,
+      "purge_minutes": 120,
+      "window_minutes": 60,
+      "max_horizon_minutes": 60
+    },
+    "training": {
+      "epochs_max": 10,
+      "early_stopping_patience": 3,
+      "samples_per_epoch": 5000,
+      "hidden": 32,
+      "learning_rate": 0.0005,
+      "weight_decay": 0.0001,
+      "balance_power": 0.5,
+      "threshold": 0.8,
+      "primary_loss": "equal_weight_pinball_quantiles",
+      "comparison_sweeps": [
+        {
+          "balance_power": 0.0
+        },
+        {
+          "balance_power": 0.5
+        },
+        {
+          "balance_power": 1.0
+        }
+      ]
+    },
+    "analysis": {
+      "validation_only_model_selection": true,
+      "test_evaluations_per_configuration": 1,
+      "metrics": [
+        "mae",
+        "pinball",
+        "persistence_mae",
+        "coverage",
+        "congestion_recall",
+        "early_warning_lead_time"
+      ],
+      "aggregation_unit": "seed",
+      "interval": "95_percent_t_distribution",
+      "paired_comparison": "wilcoxon_holm"
+    }
+  },
+  "status": "complete",
+  "duration_seconds": 153.3738503998611,
+  "finished_utc": "2026-12-04T06:06:12.538811+00:00",
+  "exit_code": 0,
+  "metrics_file": "report.json"
+}

@@ -1,0 +1,10 @@
+cesnet-tszoo==2.2.0
+ipython>=8
+numpy>=1.26,<3
+pandas>=2.2,<3
+torch>=2.3,<3
+scikit-learn>=1.5,<2
+tables>=3.10
+pytest>=8
+scipy>=1.11
+PyYAML>=6

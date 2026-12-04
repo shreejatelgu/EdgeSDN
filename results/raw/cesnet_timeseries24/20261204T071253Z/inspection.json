@@ -1,0 +1,28 @@
+{
+  "rows": 1289536,
+  "series": 32,
+  "time_min_utc": "2023-10-09T00:03:49+00:00",
+  "time_max_utc": "2024-07-14T21:50:52+00:00",
+  "duplicate_series_timestamps": 0,
+  "metrics": {
+    "n_bytes": {
+      "dtype": "float64",
+      "missing": 146939,
+      "minimum": 76.0,
+      "maximum": 58440777384.0
+    },
+    "n_packets": {
+      "dtype": "float64",
+      "missing": 146939,
+      "minimum": 2.0,
+      "maximum": 83157064.0
+    },
+    "n_flows": {
+      "dtype": "float64",
+      "missing": 146939,
+      "minimum": 2.0,
+      "maximum": 242457.0
+    }
+  },
+  "source_measurement_note": "n_bytes is aggregate bytes per sampled interval, not utilization."
+}

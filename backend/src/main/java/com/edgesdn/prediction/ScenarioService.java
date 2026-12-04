@@ -5,6 +5,7 @@ import com.edgesdn.agent.AgentModels.LiveTrafficRequest;
 import com.edgesdn.agent.AgentModels.TrafficFlow;
 import com.edgesdn.audit.AuditService;
 import com.edgesdn.audit.AuditType;
+import com.edgesdn.config.ExperimentModeGuard;
 import com.edgesdn.common.Exceptions.BadRequestException;
 import com.edgesdn.common.Exceptions.NotFoundException;
 import com.edgesdn.prediction.PredictionModels.Counterfactual;
@@ -20,6 +21,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -55,7 +57,13 @@ public class ScenarioService {
     }
 
     /** demands: traffic class id -> Mbps offered on the live network. */
-    public record LiveTrafficCommand(@NotEmpty Map<String, Double> demands, @Min(10) @Max(3600) Integer durationSec) {
+    public record LiveTrafficCommand(@NotEmpty Map<String, Double> demands, @Min(10) @Max(3600) Integer durationSec,
+                                     @Pattern(regexp = "(?i)UDP") String protocol,
+                                     @Pattern(regexp = "RQ2_TWIN_FIDELITY") String experimentMode,
+                                     @Pattern(regexp = "[0-9a-fA-F-]{36}") String experimentId) {
+        public LiveTrafficCommand(Map<String, Double> demands, Integer durationSec) {
+            this(demands, durationSec, "UDP", null, null);
+        }
     }
 
     private final List<ScenarioOverride> overrides = new CopyOnWriteArrayList<>();
@@ -63,13 +71,15 @@ public class ScenarioService {
     private final AgentClient agent;
     private final TrafficProfileBuilder traffic;
     private final AuditService audit;
+    private final ExperimentModeGuard experimentMode;
 
     public ScenarioService(TopologyService topology, AgentClient agent, TrafficProfileBuilder traffic,
-                           AuditService audit) {
+                           AuditService audit, ExperimentModeGuard experimentMode) {
         this.topology = topology;
         this.agent = agent;
         this.traffic = traffic;
         this.audit = audit;
+        this.experimentMode = experimentMode;
     }
 
     public List<ScenarioOverride> list() {
@@ -144,6 +154,10 @@ public class ScenarioService {
     }
 
     public Map<String, Object> startLiveTraffic(LiveTrafficCommand cmd, String actor) {
+        String protocol = cmd.protocol() == null ? "UDP" : cmd.protocol().toUpperCase(java.util.Locale.ROOT);
+        if (cmd.experimentMode() != null) {
+            experimentMode.requireEnabled("RQ2_PHASE_2A_UDP_REROUTE", actor);
+        }
         TopologyIndex t = topology.require();
         for (String cls : cmd.demands().keySet()) {
             if (t.trafficClass(cls).isEmpty()) {
@@ -152,9 +166,13 @@ public class ScenarioService {
         }
         List<TrafficFlow> flows = traffic.flows(t, cmd.demands());
         int duration = cmd.durationSec() == null ? 600 : cmd.durationSec();
-        Map<String, Object> res = agent.startLiveTraffic(new LiveTrafficRequest(flows, duration));
+        Map<String, Object> res = agent.startLiveTraffic(new LiveTrafficRequest(flows, duration, protocol,
+                cmd.experimentId()));
         audit.record(AuditType.LIVE_TRAFFIC, actor, null, null,
-                "Live demo traffic started (" + flows.size() + " UDP streams, " + duration + " s)", cmd.demands());
+                "Live demo traffic started (" + protocol + ", " + flows.size() + " flows, " + duration + " s)",
+                Map.of("demands", cmd.demands(), "protocol", protocol,
+                        "experimentMode", cmd.experimentMode() == null ? "disabled" : cmd.experimentMode(),
+                        "experimentId", cmd.experimentId() == null ? "none" : cmd.experimentId()));
         return res;
     }
 

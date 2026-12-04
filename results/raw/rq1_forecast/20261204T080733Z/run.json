@@ -1,0 +1,37 @@
+{
+  "experiment": "rq1_forecast",
+  "timestamp_utc": "20261204T080733Z",
+  "seeds": [
+    7,
+    17,
+    27,
+    37,
+    47
+  ],
+  "conditions": {
+    "events_on": {
+      "seeds": [
+        7,
+        17,
+        27,
+        37,
+        47
+      ],
+      "failed_or_aborted": [],
+      "status": "complete"
+    },
+    "trained_no_events": {
+      "seeds": [
+        7,
+        17,
+        27,
+        37,
+        47
+      ],
+      "failed_or_aborted": [],
+      "status": "complete"
+    }
+  },
+  "failed_or_aborted": [],
+  "status": "complete"
+}

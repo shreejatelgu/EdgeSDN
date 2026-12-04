@@ -71,7 +71,7 @@ def run_measurement(netw, flows: List[TrafficFlow], probes: List[ProbePair], dur
     if len(flows) > config.MAX_FLOWS:
         raise ValueError(f"too many flows ({len(flows)} > {config.MAX_FLOWS})")
     workdir = tempfile.mkdtemp(prefix="edge_twin_")
-    servers, clients, pings, logs = [], [], [], []
+    servers, clients, pings, logs, client_log_paths = [], [], [], [], []
     warnings: List[str] = []
     try:
         # 1. iperf servers (one port per stream so each stream gets its own report)
@@ -79,8 +79,9 @@ def run_measurement(netw, flows: List[TrafficFlow], probes: List[ProbePair], dur
             port = port_base + i
             fh = open(os.path.join(workdir, f"srv_{port}.log"), "w")
             logs.append(fh)
+            server_cmd = ["stdbuf", "-oL", config.IPERF, "-u", "-s", "-p", str(port)]
             servers.append(netw.host(f.dst).popen(
-                ["stdbuf", "-oL", config.IPERF, "-u", "-s", "-p", str(port)],
+                server_cmd,
                 stdout=fh, stderr=subprocess.STDOUT))
         time.sleep(0.5)
 
@@ -89,10 +90,12 @@ def run_measurement(netw, flows: List[TrafficFlow], probes: List[ProbePair], dur
         for i, f in enumerate(flows):
             port = port_base + i
             dst_ip = netw.host(f.dst).IP()
-            clients.append(netw.host(f.src).popen(
-                [config.IPERF, "-u", "-c", dst_ip, "-p", str(port), "-b", f"{f.rateMbps:.2f}M",
-                 "-t", str(duration), "-l", "1400"],
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT))
+            client_cmd = ["stdbuf", "-oL", config.IPERF, "-u", "-b", f"{f.rateMbps:.2f}M", "-l", "1400"]
+            client_cmd.extend(["-c", dst_ip, "-p", str(port), "-t", str(duration)])
+            client_log = open(os.path.join(workdir, f"cli_{port}.log"), "w")
+            logs.append(client_log)
+            client_log_paths.append(client_log.name)
+            clients.append(netw.host(f.src).popen(client_cmd, stdout=client_log, stderr=subprocess.STDOUT))
 
         # 3. steady-state window: skip 1 s ramp-up, stop 1 s before the end
         time.sleep(1.0)
@@ -106,14 +109,12 @@ def run_measurement(netw, flows: List[TrafficFlow], probes: List[ProbePair], dur
         c1, t1 = netw.port_counters(), time.time()
 
         # 4. collect
-        client_out = []
         for c in clients:
             try:
-                out, _ = c.communicate(timeout=duration + 10)
+                c.wait(timeout=duration + 10)
             except subprocess.TimeoutExpired:
                 c.kill()
-                out, _ = c.communicate()
-            client_out.append(_text(out))
+                c.wait()
         probe_results = []
         for p, proc in pings:
             try:
@@ -142,7 +143,10 @@ def run_measurement(netw, flows: List[TrafficFlow], probes: List[ProbePair], dur
             srv = ""
         delivered, loss = parse_iperf(srv)
         if delivered is None:
-            delivered, loss = parse_iperf(client_out[i] if i < len(client_out) else "")
+            try:
+                delivered, loss = parse_iperf(open(client_log_paths[i], "r", errors="replace").read())
+            except OSError:
+                delivered, loss = None, None
         if delivered is None:
             warnings.append(f"no iperf report for {f.src}->{f.dst} (port {port})")
         flow_results.append(dict(tag=f.tag, src=f.src, dst=f.dst, offeredMbps=f.rateMbps,
@@ -188,34 +192,56 @@ class LiveTraffic:
         self.flows: List[TrafficFlow] = []
         self.started_at: Optional[float] = None
         self.duration = 0
+        self.experiment_id: Optional[str] = None
+        self.workdir: Optional[str] = None
+        self.log_handles = []
+        self.client_logs = []
         self._timer: Optional[threading.Timer] = None
 
-    def start(self, flows: List[TrafficFlow], duration: int) -> dict:
+    def start(self, flows: List[TrafficFlow], duration: int, experiment_id: Optional[str] = None) -> dict:
         if len(flows) > config.MAX_FLOWS:
             raise ValueError("too many flows")
         self.stop()
         with self.lock:
             procs = []
             try:
+                self.workdir = tempfile.mkdtemp(prefix="edge_live_")
                 for i, f in enumerate(flows):
                     port = config.LIVE_PORT_BASE + i
+                    server_cmd = ["stdbuf", "-oL", config.IPERF, "-u", "-s", "-p", str(port)]
+                    srv_log = open(os.path.join(self.workdir, f"srv_{port}.log"), "w")
+                    self.log_handles.append(srv_log)
                     procs.append(self.netw.host(f.dst).popen(
-                        [config.IPERF, "-u", "-s", "-p", str(port)],
-                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+                        server_cmd, stdout=srv_log, stderr=subprocess.STDOUT))
                 time.sleep(0.3)
                 for i, f in enumerate(flows):
                     port = config.LIVE_PORT_BASE + i
+                    client_cmd = ["stdbuf", "-oL", config.IPERF, "-u", "-b",
+                                  f"{f.rateMbps:.2f}M", "-l", "1400", "-i", "1"]
+                    client_cmd.extend(["-c", self.netw.host(f.dst).IP(), "-p", str(port), "-t", str(duration)])
+                    client_log = open(os.path.join(self.workdir, f"cli_{port}.log"), "w")
+                    self.log_handles.append(client_log)
+                    self.client_logs.append(client_log.name)
                     procs.append(self.netw.host(f.src).popen(
-                        [config.IPERF, "-u", "-c", self.netw.host(f.dst).IP(), "-p", str(port),
-                         "-b", f"{f.rateMbps:.2f}M", "-t", str(duration), "-l", "1400"],
-                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+                        client_cmd, stdout=client_log, stderr=subprocess.STDOUT))
             except Exception:
                 _terminate(procs)
+                for fh in self.log_handles:
+                    try:
+                        fh.close()
+                    except Exception:
+                        pass
+                self.log_handles = []
+                self.client_logs = []
+                if self.workdir:
+                    shutil.rmtree(self.workdir, ignore_errors=True)
+                self.workdir = None
                 raise
             self.procs = procs
             self.flows = list(flows)
             self.started_at = time.time()
             self.duration = duration
+            self.experiment_id = experiment_id
             self._timer = threading.Timer(duration + 5, self.stop)
             self._timer.daemon = True
             self._timer.start()
@@ -227,14 +253,45 @@ class LiveTraffic:
                 self._timer.cancel()
                 self._timer = None
             _terminate(self.procs)
+            for fh in self.log_handles:
+                try:
+                    fh.close()
+                except Exception:
+                    pass
+            self.log_handles = []
+            if self.workdir:
+                shutil.rmtree(self.workdir, ignore_errors=True)
+            self.workdir = None
+            self.client_logs = []
             self.procs = []
             self.flows = []
             self.started_at = None
+            self.experiment_id = None
         return self.status()
 
     def status(self) -> dict:
         running = self.started_at is not None
+        rates = []
+        delivered_by_class = {}
+        offered_by_class = {}
+        for i, path in enumerate(self.client_logs):
+            try:
+                with open(path, "r", errors="replace") as fh:
+                    report = fh.read()
+            except OSError:
+                continue
+            delivered, _ = parse_iperf(report)
+            if delivered is not None:
+                rates.append(delivered)
+                tag = self.flows[i].tag if i < len(self.flows) else ""
+                delivered_by_class[tag] = delivered_by_class.get(tag, 0.0) + delivered
+        for flow in self.flows:
+            offered_by_class[flow.tag] = offered_by_class.get(flow.tag, 0.0) + flow.rateMbps
         return dict(running=running,
                     streams=len(self.flows),
                     offeredMbps=round(sum(f.rateMbps for f in self.flows), 2),
+                    deliveredMbps=round(sum(rates), 3) if rates else None,
+                    deliveredByClass={k: round(v, 3) for k, v in delivered_by_class.items()},
+                    offeredByClass=offered_by_class,
+                    experimentId=self.experiment_id, protocol="UDP",
                     remainingSec=max(0, int(self.started_at + self.duration - time.time())) if running else 0)

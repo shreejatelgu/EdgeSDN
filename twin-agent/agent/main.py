@@ -80,6 +80,8 @@ def _twin():
 @app.get("/health")
 def health():
     return {"status": "UP",
+            "agentVersion": app.version,
+            "agentVersion": app.version,
             "live": bool(state["live"] and state["live"].running),
             "twin": bool(state["twin"] and state["twin"].running),
             "datapath": config.OVS_DATAPATH,
@@ -110,7 +112,7 @@ def live_probe(req: LiveProbeRequest):
 def live_traffic_start(req: LiveTrafficRequest):
     _live()
     try:
-        return state["traffic"].start(req.traffic, req.durationSec)
+        return state["traffic"].start(req.traffic, req.durationSec, req.experimentId)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 

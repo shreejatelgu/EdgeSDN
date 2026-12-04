@@ -1,0 +1,16 @@
+source,n,dataset,target,measurement,horizon_minutes,seed,lstm_mae_log1p_bytes,persistence_mae_log1p_bytes,early_stopped_epoch,best_validation_mae_log1p_bytes
+measured,16180,TimeSeries24,log1p(n_bytes),bytes per 10-minute interval; not utilization,10,20261204,0.836540699005127,1.0197193641288196,10,0.824291467666626
+measured,16171,TimeSeries24,log1p(n_bytes),bytes per 10-minute interval; not utilization,30,20261204,0.8913891911506653,1.075557286227273,12,0.879585325717926
+measured,16161,TimeSeries24,log1p(n_bytes),bytes per 10-minute interval; not utilization,60,20261204,0.9649123549461365,1.1478873562748102,12,0.9555286765098572
+measured,16180,TimeSeries24,log1p(n_bytes),bytes per 10-minute interval; not utilization,10,20261205,0.8340451717376709,1.0197193641288196,12,0.8230943083763123
+measured,16171,TimeSeries24,log1p(n_bytes),bytes per 10-minute interval; not utilization,30,20261205,0.8923888206481934,1.075557286227273,10,0.879808247089386
+measured,16161,TimeSeries24,log1p(n_bytes),bytes per 10-minute interval; not utilization,60,20261205,0.9651911854743958,1.1478873562748102,12,0.9568729996681213
+measured,16180,TimeSeries24,log1p(n_bytes),bytes per 10-minute interval; not utilization,10,20261206,0.8344382047653198,1.0197193641288196,12,0.8221213817596436
+measured,16171,TimeSeries24,log1p(n_bytes),bytes per 10-minute interval; not utilization,30,20261206,0.8902779817581177,1.075557286227273,12,0.8794536590576172
+measured,16161,TimeSeries24,log1p(n_bytes),bytes per 10-minute interval; not utilization,60,20261206,0.9652079939842224,1.1478873562748102,11,0.9560127854347229
+measured,16180,TimeSeries24,log1p(n_bytes),bytes per 10-minute interval; not utilization,10,20261207,0.836614191532135,1.0197193641288196,12,0.823405921459198
+measured,16171,TimeSeries24,log1p(n_bytes),bytes per 10-minute interval; not utilization,30,20261207,0.8893616199493408,1.075557286227273,12,0.8779889345169067
+measured,16161,TimeSeries24,log1p(n_bytes),bytes per 10-minute interval; not utilization,60,20261207,0.9652915000915527,1.1478873562748102,12,0.9555394053459167
+measured,16180,TimeSeries24,log1p(n_bytes),bytes per 10-minute interval; not utilization,10,20261208,0.837561845779419,1.0197193641288196,9,0.8248048424720764
+measured,16171,TimeSeries24,log1p(n_bytes),bytes per 10-minute interval; not utilization,30,20261208,0.8917321562767029,1.075557286227273,12,0.878759503364563
+measured,16161,TimeSeries24,log1p(n_bytes),bytes per 10-minute interval; not utilization,60,20261208,0.9645447731018066,1.1478873562748102,12,0.9551247358322144

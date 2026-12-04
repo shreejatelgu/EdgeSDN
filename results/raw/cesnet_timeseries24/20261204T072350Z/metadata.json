@@ -1,0 +1,119 @@
+{
+  "status": "complete",
+  "source": "measured",
+  "git_commit": "876fe457d4564eca4fa14d6f6b3d0479574df2ba",
+  "python": "3.13.1 (tags/v3.13.1:0671451, Dec  3 2024, 19:06:28) [MSC v.1942 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "logical_cpu_count": 16,
+  "ram_bytes": 16783495168,
+  "library_versions": {
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.5",
+    "pandas": "2.3.3"
+  },
+  "input_csv_sha256": "0523f4367b6e269bc06311f524574141db56f4926100f5e6df20f6faf8d3de06",
+  "parameters": {
+    "dataset": "TimeSeries24",
+    "source_type": "institutions",
+    "aggregation": "10_minutes",
+    "data_root": "data/external/cesnet",
+    "output_root": "../results/raw",
+    "summary_root": "../results/summary",
+    "seed": 20261204,
+    "seeds": [
+      20261204,
+      20261205,
+      20261206,
+      20261207,
+      20261208
+    ],
+    "series_count": 32,
+    "train_fraction": 0.7,
+    "validation_fraction": 0.15,
+    "test_fraction": 0.15,
+    "window_steps": 6,
+    "train_window_stride": 25,
+    "evaluation_window_stride": 10,
+    "horizons_minutes": [
+      10,
+      30,
+      60
+    ],
+    "target": "n_bytes",
+    "features": [
+      "n_bytes",
+      "n_packets",
+      "n_flows"
+    ],
+    "batch_size": 256,
+    "epochs": 12,
+    "patience": 3,
+    "learning_rate": 0.001,
+    "hidden_size": 32,
+    "device": "cpu"
+  },
+  "selected_series": [
+    "105.0",
+    "110.0",
+    "114.0",
+    "129.0",
+    "136.0",
+    "148.0",
+    "154.0",
+    "157.0",
+    "159.0",
+    "170.0",
+    "181.0",
+    "20.0",
+    "200.0",
+    "201.0",
+    "202.0",
+    "215.0",
+    "220.0",
+    "233.0",
+    "234.0",
+    "24.0",
+    "253.0",
+    "257.0",
+    "267.0",
+    "279.0",
+    "41.0",
+    "64.0",
+    "69.0",
+    "73.0",
+    "8.0",
+    "80.0",
+    "89.0",
+    "9.0"
+  ],
+  "inspection": {
+    "rows": 1289536,
+    "series": 32,
+    "time_min_utc": "2023-10-09T00:03:49+00:00",
+    "time_max_utc": "2024-07-14T21:50:52+00:00",
+    "duplicate_series_timestamps": 0,
+    "metrics": {
+      "n_bytes": {
+        "dtype": "float64",
+        "missing": 146939,
+        "minimum": 76.0,
+        "maximum": 58440777384.0
+      },
+      "n_packets": {
+        "dtype": "float64",
+        "missing": 146939,
+        "minimum": 2.0,
+        "maximum": 83157064.0
+      },
+      "n_flows": {
+        "dtype": "float64",
+        "missing": 146939,
+        "minimum": 2.0,
+        "maximum": 242457.0
+      }
+    },
+    "source_measurement_note": "n_bytes is aggregate bytes per sampled interval, not utilization."
+  },
+  "timestamp_utc": "20261204T072350Z"
+}

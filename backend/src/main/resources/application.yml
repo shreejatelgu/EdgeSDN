@@ -30,6 +30,8 @@ logging:
     com.edgesdn: INFO
 
 edge:
+  # Additive, potentially decision-changing research endpoints and TCP trials are disabled by default.
+  experiment-mode: ${EDGE_EXPERIMENT_MODE:false}
   # Angular dev server origin(s). Only needed when the UI is NOT served through the ng proxy.
   cors-origins:
     - http://localhost:4200

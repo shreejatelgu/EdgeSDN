@@ -135,7 +135,7 @@ public class EnforcementService {
         e.setPreSnapshotJson(JsonCodec.truncate(json.write(snapshot), 60000));
 
         // 2. baseline KPIs of the live network, used by the rollback monitor
-        LiveKpi baseline = liveKpi.collect(t, rec.getTargetLinkId(), limitedClasses(e));
+        LiveKpi baseline = liveKpi.collect(t, rec.getTargetLinkId(), limitedClasses(e), e.getId(), e.getStartedAt(), "baseline_live");
         e.setBaselineKpiJson(JsonCodec.truncate(json.write(baseline), 4000));
         e = repo.save(e);
 

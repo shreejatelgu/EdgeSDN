@@ -1,0 +1,46 @@
+{
+  "status": "failed",
+  "error": "ValueError('RNN input dtype (torch.float64) does not match weight dtype (torch.float32). Convert input: input.to(torch.float32), or convert model: model.to(torch.float64)')",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\cesnet_train.py\", line 132, in main\n    seed_results=train_run(frame,config,seed,run_dir)\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\cesnet_train.py\", line 86, in train_run\n    opt.zero_grad(); pred=model(xt[ids]); l=loss(pred, yt[ids]); l.backward(); opt.step()\n                          ~~~~~^^^^^^^^^\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\.venv-cesnet\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1787, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\.venv-cesnet\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1798, in _call_impl\n    return forward_call(*args, **kwargs)\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\cesnet_train.py\", line 23, in forward\n    z, _ = self.lstm(x)\n           ~~~~~~~~~^^^\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\.venv-cesnet\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1787, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\.venv-cesnet\\Lib\\site-packages\\torch\\nn\\modules\\module.py\", line 1798, in _call_impl\n    return forward_call(*args, **kwargs)\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\.venv-cesnet\\Lib\\site-packages\\torch\\nn\\modules\\rnn.py\", line 1141, in forward\n    self.check_forward_args(input, hx, batch_sizes)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\.venv-cesnet\\Lib\\site-packages\\torch\\nn\\modules\\rnn.py\", line 1038, in check_forward_args\n    self.check_input(input, batch_sizes)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\shree\\edge_sdnv1\\Angular_TASK\\edge-sdn\\ml-service\\.venv-cesnet\\Lib\\site-packages\\torch\\nn\\modules\\rnn.py\", line 319, in check_input\n    raise ValueError(\n    ...<2 lines>...\n    )\nValueError: RNN input dtype (torch.float64) does not match weight dtype (torch.float32). Convert input: input.to(torch.float32), or convert model: model.to(torch.float64)\n",
+  "timestamp_utc": "20261204T071632Z",
+  "parameters": {
+    "dataset": "TimeSeries24",
+    "source_type": "institutions",
+    "aggregation": "10_minutes",
+    "data_root": "data/external/cesnet",
+    "output_root": "../results/raw",
+    "summary_root": "../results/summary",
+    "seed": 20261204,
+    "seeds": [
+      20261204,
+      20261205,
+      20261206,
+      20261207,
+      20261208
+    ],
+    "series_count": 32,
+    "train_fraction": 0.7,
+    "validation_fraction": 0.15,
+    "test_fraction": 0.15,
+    "window_steps": 6,
+    "train_window_stride": 10,
+    "evaluation_window_stride": 10,
+    "horizons_minutes": [
+      10,
+      30,
+      60
+    ],
+    "target": "n_bytes",
+    "features": [
+      "n_bytes",
+      "n_packets",
+      "n_flows"
+    ],
+    "batch_size": 256,
+    "epochs": 40,
+    "patience": 5,
+    "learning_rate": 0.001,
+    "hidden_size": 32,
+    "device": "cpu"
+  }
+}

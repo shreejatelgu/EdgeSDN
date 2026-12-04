@@ -1,0 +1,8 @@
+# Research and test environment for app.train and the forecaster unit suite.
+numpy>=1.26,<3
+pandas>=2.2,<3
+torch>=2.3,<3
+pytest>=8
+scipy>=1.11
+PyYAML>=6
+matplotlib>=3.8,<4

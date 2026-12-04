@@ -25,6 +25,7 @@ public class EdgeProperties {
     private Monitoring monitoring = new Monitoring();
     private Network network = new Network();
     private Security security = new Security();
+    private boolean experimentMode = false;
     private Improvement improvement = new Improvement();
     private Risk risk = new Risk();
 

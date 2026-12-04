@@ -1,0 +1,23 @@
+experiment: rq1_scheduled_events
+status: not_run
+source: ablation
+seeds: [7, 17, 27, 37, 47]
+conditions:
+  - {name: scheduled_inputs, scheduled_event_inputs: true}
+  - {name: event_ablation, scheduled_event_inputs: false}
+data:
+  utilization_csv: ml-service/data/util.csv
+  events_csv: ml-service/data/events.csv
+  provenance: simulation; replace with provenance-verified telemetry before making measured claims
+split: {strategy: chronological_per_link, train: 0.70, validation_start: 0.72, validation_end: 0.85, purge_minutes: 120}
+training:
+  epochs_max: 10
+  early_stopping_patience: 3
+  samples_per_epoch: 5000
+  hidden: 32
+  learning_rate: 0.0005
+  weight_decay: 0.0001
+  balance_power: 0.5
+  threshold: 0.8
+metrics: [mae, pinball, persistence_mae, congestion_recall, congestion_precision, early_warning_lead_time, false_alarms_per_day]
+analysis: {paired_unit: seed_and_event_episode, paired_test: wilcoxon, correction: holm, interval: 95_percent_t}

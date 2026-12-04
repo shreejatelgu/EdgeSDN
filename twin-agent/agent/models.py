@@ -1,7 +1,7 @@
 """Request/response models (must match com.edgesdn.agent.AgentModels and com.edgesdn.routing.*)."""
 import ipaddress
 import re
-from typing import List, Optional
+from typing import List, Optional, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -71,6 +71,7 @@ class TwinRequest(BaseModel):
     traffic: List[TrafficFlow] = []
     probes: List[ProbePair] = []
     durationSec: int = Field(default=8, ge=3, le=30)
+    protocol: Literal["UDP"] = "UDP"
 
 
 class LiveProbeRequest(BaseModel):
@@ -81,3 +82,5 @@ class LiveProbeRequest(BaseModel):
 class LiveTrafficRequest(BaseModel):
     traffic: List[TrafficFlow]
     durationSec: int = Field(default=600, ge=5, le=3600)
+    protocol: Literal["UDP"] = "UDP"
+    experimentId: Optional[str] = None

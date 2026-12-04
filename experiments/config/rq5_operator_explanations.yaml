@@ -1,0 +1,10 @@
+experiment: rq5_operator_explanations
+status: not_run
+source: measured
+seeds: [7, 17, 27, 37, 47]
+conditions: [no_explanation, prediction_explanation, dual_explanation]
+participants: null # determine by repeated-measures power analysis after pilot
+sample_size: null
+metrics: [decision_correctness, decision_time_seconds, confidence, workload_rating]
+design: {counterbalance_conditions: true, counterbalance_scenarios: true, preregister_rubric: true, collect_consent: true, anonymize_responses: true}
+analysis: {three_condition_test: friedman, pairwise_test: paired_wilcoxon, correction: holm, effect_sizes: [kendalls_w, cohen_dz, rank_biserial]}
