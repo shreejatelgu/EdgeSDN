@@ -1,0 +1,28 @@
+{
+  "experiment": "rq2_twin_fidelity",
+  "experiment_id": "rq2_twin_fidelity_20261204T115706Z",
+  "monitoring_status": "MONITORING_BLOCKED_AUTH",
+  "observation_timestamp_utc": "2026-12-04T16:32:24.205150+00:00",
+  "authentication": {
+    "credential_source": "EDGE_SECURITY_ADMIN_USERNAME and EDGE_SECURITY_ADMIN_PASSWORD environment variables only",
+    "username_available": false,
+    "password_available": false,
+    "admin_request_method": "GET",
+    "admin_request_path": "/api/experiments/status",
+    "http_status": 401,
+    "request_error_type": null,
+    "verified_admin": false
+  },
+  "failed_checks": [
+    {
+      "check": "ADMIN authentication",
+      "reason": "Required ADMIN credentials are unavailable from the approved environment variables."
+    }
+  ],
+  "forecast_inspected": false,
+  "forecast_status": "NOT_CHECKED_AUTHENTICATION_REQUIRED",
+  "live_traffic_started": false,
+  "mitigation_approved_or_executed": false,
+  "production_policy_changed": false,
+  "stop_reason": "Stopped at authentication gate; no ML, prediction, policy, topology, or candidate checks were made."
+}

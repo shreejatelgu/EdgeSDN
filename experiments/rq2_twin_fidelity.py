@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+from collections import deque
 import csv
 import datetime as dt
 import hashlib
@@ -125,6 +126,19 @@ def append_jsonl(path: Path, value):
         stream.flush()
 
 
+def save_run_checkpoint(path: Path, run):
+    rows = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    for index, existing in enumerate(rows):
+        if existing.get("attempt_id") == run["attempt_id"]:
+            rows[index] = run
+            break
+    else:
+        rows.append(run)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    write_json(temporary, rows)
+    temporary.replace(path)
+
+
 def parse_number(value):
     if value in (None, "", "NA", "null"):
         return None
@@ -158,6 +172,453 @@ def validate_ml_predictor(ml_status):
             "is_trained_model": model_info.get("isTrainedModel")}
 
 
+def validate_ml_forecast(run, model_version: str, max_age_sec: int, now=None):
+    if not run:
+        raise RuntimeError("no persisted forecast is available")
+    generated = dt.datetime.fromisoformat(run["generatedAt"].replace("Z", "+00:00"))
+    now = now or dt.datetime.now(dt.timezone.utc)
+    age = (now - generated).total_seconds()
+    if age < -30 or age > max_age_sec:
+        raise RuntimeError(f"latest forecast is stale or has a future timestamp (age={age:.1f}s)")
+    if run.get("provider") != "ML" or run.get("fallbackUsed") is not False:
+        raise RuntimeError(f"latest forecast is not an ML forecast (provider={run.get('provider')}, "
+                           f"fallbackUsed={run.get('fallbackUsed')})")
+    forecasts = run.get("forecasts") or []
+    if not forecasts or any(f.get("source") not in {"ML", "ML/SHAP"} for f in forecasts):
+        raise RuntimeError("latest forecast contains a non-ML prediction source")
+    versions = {f.get("modelVersion") for f in forecasts}
+    if versions != {model_version}:
+        raise RuntimeError(f"forecast model identity mismatch (expected={model_version}, found={sorted(versions)})")
+    return {"run_id": run.get("runId"), "generated_at": run.get("generatedAt"),
+            "age_seconds": round(age, 3), "provider": run.get("provider"),
+            "fallback_used": run.get("fallbackUsed"), "sources": sorted({f.get("source") for f in forecasts}),
+            "model_versions": sorted(versions), "forecast_count": len(forecasts)}
+
+
+def _link_id(a, b):
+    return "-".join(sorted((a, b)))
+
+
+def shortest_path(topology, start: str, destination: str, excluded_links=()):
+    adjacency = {}
+    for link in topology["links"]:
+        adjacency.setdefault(link["a"], []).append((link["b"], link["id"]))
+        adjacency.setdefault(link["b"], []).append((link["a"], link["id"]))
+    next_hop = {destination: destination}
+    queue = deque([destination])
+    excluded = set(excluded_links)
+    while queue:
+        current = queue.popleft()
+        for neighbor, link_id in sorted(adjacency.get(current, []), key=lambda item: item[0]):
+            if link_id not in excluded and neighbor not in next_hop:
+                next_hop[neighbor] = current
+                queue.append(neighbor)
+    if start not in next_hop:
+        return []
+    path = [start]
+    while path[-1] != destination:
+        path.append(next_hop[path[-1]])
+    return path
+
+
+def _port_towards(topology, switch, neighbor):
+    for link in topology["links"]:
+        if link["a"] == switch and link["b"] == neighbor:
+            return link["aPort"]
+        if link["b"] == switch and link["a"] == neighbor:
+            return link["bPort"]
+    raise RuntimeError(f"topology has no link between {switch} and {neighbor}")
+
+
+def build_twin_preflight(topology, pilot, twin_min_demand_mbps=1.0, max_flow_rate_mbps=20.0):
+    groups = {g["name"]: g for g in topology["groups"]}
+    hosts = {h["name"]: h for h in topology["hosts"]}
+    servers = [hosts[name] for name in groups["SERVERS"]["hosts"]]
+    traffic_class = groups[pilot["traffic_class_id"]]
+    target_link = pilot["target_link_id"]
+    baseline_path = shortest_path(topology, servers[0]["switchName"], traffic_class["accessSwitch"])
+    alternate_path = shortest_path(topology, servers[0]["switchName"], traffic_class["accessSwitch"],
+                                   {target_link})
+    baseline_links = {_link_id(a, b) for a, b in zip(baseline_path, baseline_path[1:])}
+    if target_link not in baseline_links:
+        raise RuntimeError(f"configured workload baseline path does not traverse target {target_link}")
+    if not alternate_path or target_link in {
+            _link_id(a, b) for a, b in zip(alternate_path, alternate_path[1:])}:
+        raise RuntimeError(f"no alternative route avoids target {target_link}")
+
+    flows = []
+    for switch in topology["switches"]:
+        flows.append({"id": f"edge-goto-{switch['name']}", "switchName": switch["name"],
+                      "table": 0, "priority": 1, "match": {}, "gotoTable": 1})
+    for host in topology["hosts"]:
+        # Match the backend's destination-rooted BFS baseline forwarding table.
+        next_hop = {host["switchName"]: host["switchName"]}
+        queue = deque([host["switchName"]])
+        adjacency = {}
+        for link in topology["links"]:
+            adjacency.setdefault(link["a"], []).append((link["b"], link["id"]))
+            adjacency.setdefault(link["b"], []).append((link["a"], link["id"]))
+        while queue:
+            current = queue.popleft()
+            for neighbor, _ in sorted(adjacency.get(current, []), key=lambda item: item[0]):
+                if neighbor not in next_hop:
+                    next_hop[neighbor] = current
+                    queue.append(neighbor)
+        for switch in topology["switches"]:
+            name = switch["name"]
+            if name not in next_hop:
+                continue
+            output = host["port"] if name == host["switchName"] else _port_towards(
+                topology, name, next_hop[name])
+            flows.append({"id": f"edge-base-{name}-{host['name']}", "switchName": name,
+                          "table": 1, "priority": 100,
+                          "match": {"ethType": 2048, "ipv4Dst": f"{host['ip']}/32"},
+                          "outputPort": output})
+
+    reroute = []
+    class_net = next(g for g in topology["groups"] if g["name"] == pilot["traffic_class_id"])
+    server_group = groups["SERVERS"]
+    reroute_match = {"ethType": 2048, "ipv4Src": server_group["subnet"],
+                     "ipv4Dst": class_net["subnet"]}
+    for i, switch in enumerate(alternate_path[:-1]):
+        reroute.append({"id": f"edge-preflight-{switch}", "switchName": switch,
+                        "table": 0, "priority": 200, "match": reroute_match,
+                        "outputPort": _port_towards(topology, switch, alternate_path[i + 1])})
+
+    demand = float(pilot["demand_mbps"])
+    other_demands = {g["name"]: twin_min_demand_mbps for g in topology["groups"] if not g["server"]}
+    other_demands[pilot["traffic_class_id"]] = demand
+    traffic = []
+    server_index = 0
+    for group in topology["groups"]:
+        if group["server"]:
+            continue
+        destination_hosts = [hosts[name] for name in group["hosts"]]
+        per_flow = round(max(0.1, min(max_flow_rate_mbps,
+                                      other_demands[group["name"]] / len(destination_hosts))), 2)
+        for host in destination_hosts:
+            traffic.append({"tag": group["name"], "src": servers[server_index % len(servers)]["name"],
+                            "dst": host["name"], "rateMbps": per_flow})
+            server_index += 1
+    probes = [{"tag": group["name"], "src": servers[0]["name"], "dst": hosts[group["hosts"][0]]["name"]}
+              for group in topology["groups"] if not group["server"] and group["hosts"]]
+    evidence = {"target_link_id": target_link, "traffic_class_id": pilot["traffic_class_id"],
+                "baseline_path": baseline_path, "reroute_path": alternate_path,
+                "demand_mbps": demand, "traffic_flow_count": len(traffic),
+                "target_class_flow_count": len(class_net["hosts"]),
+                "traffic_offered_mbps": round(sum(f["rateMbps"] for f in traffic), 2),
+                "candidate_type": "REROUTE", "candidate_policy_eligible_by_topology": True}
+    return {"baseline_flows": flows, "candidate_flows": reroute, "traffic": traffic,
+            "probes": probes, "evidence": evidence}
+
+
+def _twin_kpis(result, target_link_id):
+    flows = result.get("flows") or []
+    offered = sum(float(f.get("offeredMbps") or 0) for f in flows)
+    delivered = sum(float(f["deliveredMbps"]) if f.get("deliveredMbps") is not None
+                    else (float(f["offeredMbps"]) * (1 - float(f["lossPct"]) / 100)
+                          if f.get("lossPct") is not None else 0.0) for f in flows)
+    loss_sum = sum(float(f["offeredMbps"]) * float(f["lossPct"])
+                   for f in flows if f.get("lossPct") is not None)
+    loss_weight = sum(float(f["offeredMbps"]) for f in flows if f.get("lossPct") is not None)
+    probes = [float(p["avgRttMs"]) for p in (result.get("probes") or [])
+              if p.get("avgRttMs") is not None]
+    links = result.get("linkUtilization") or {}
+    return {"target_link_utilization": links.get(target_link_id),
+            "max_link_utilization": result.get("maxLinkUtilization"),
+            "protected_latency_ms": sum(probes) / len(probes) if probes else None,
+            "protected_loss_pct": loss_sum / loss_weight if loss_weight else None,
+            "protected_delivered_mbps": delivered, "protected_offered_mbps": offered,
+            "warnings": result.get("warnings") or []}
+
+
+def twin_raw_improvement(baseline, candidate, improvement_weights):
+    def relative(before, after):
+        if before is None or after is None or before < 1e-9:
+            return 0.0
+        return max(-1.0, min(1.0, (before - after) / before))
+
+    def loss_gain(before, after):
+        if before is None or after is None or (before < 0.5 and after < 0.5):
+            return 0.0
+        return max(-1.0, min(1.0, (before - after) / max(before, 1.0)))
+
+    weights = improvement_weights
+    weight_sum = sum(float(weights[k]) for k in ("target-link-util", "max-link-util", "latency", "loss"))
+    if weight_sum <= 0:
+        raise RuntimeError("KPI improvement weights have no positive sum")
+    raw = (float(weights["target-link-util"]) * relative(
+               baseline["target_link_utilization"], candidate["target_link_utilization"])
+           + float(weights["max-link-util"]) * relative(
+               baseline["max_link_utilization"], candidate["max_link_utilization"])
+           + float(weights["latency"]) * relative(
+               baseline["protected_latency_ms"], candidate["protected_latency_ms"])
+           + float(weights["loss"]) * loss_gain(
+               baseline["protected_loss_pct"], candidate["protected_loss_pct"])) / weight_sum
+    return round(raw, 4)
+
+
+def _agent_call(base, token, path, body=None):
+    data = json.dumps(body).encode() if body is not None else None
+    headers = {"X-Edge-Token": token, "Accept": "application/json"}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    request = urllib.request.Request(base.rstrip("/") + path, data=data, method="POST" if data else "GET",
+                                     headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            return json.loads(response.read()) if response.status != 204 else None
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")
+        raise RuntimeError(f"twin-agent {path}: HTTP {exc.code}: {detail}") from exc
+
+
+def _topology_signature(topology):
+    return {
+        "switches": sorted((s["name"], s["dpid"], s["role"]) for s in topology["switches"]),
+        "links": sorted((l["id"], l["a"], l["aPort"], l["b"], l["bPort"], l["capacityMbps"])
+                        for l in topology["links"]),
+        "hosts": sorted((h["name"], h["ip"], h["group"], h["switchName"], h["port"])
+                        for h in topology["hosts"]),
+        "groups": sorted((g["name"], g["subnet"], g["accessSwitch"], g["priority"],
+                          g["server"], tuple(g["hosts"])) for g in topology["groups"]),
+    }
+
+
+def _record_check(report, name, operation):
+    try:
+        evidence = operation()
+        report["checks"].append({"name": name, "status": "PASS", "evidence": evidence})
+        return evidence
+    except Exception as exc:
+        report["checks"].append({"name": name, "status": "FAIL", "reason": f"{type(exc).__name__}: {exc}"})
+        return None
+
+
+def run_read_only_preflight(api, config, username, password):
+    pilot = config["pilot"]
+    requirements = config["preflight"]
+    report = {"experiment": config["experiment"], "experiment_id": config["experiment_id"],
+              "phase": config["phase"], "preflight_started_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+              "live_traffic_started": False, "production_policy_changed": False, "checks": []}
+
+    mode = _record_check(report, "ADMIN authentication and experiment mode",
+                         lambda: api.call("GET", "/api/experiments/status"))
+    if mode and mode.get("role") != "ADMIN":
+        report["checks"][-1] = {"name": "ADMIN authentication and experiment mode", "status": "FAIL",
+                               "reason": f"authenticated role is {mode.get('role')}, expected ADMIN"}
+        mode = None
+    if mode and mode.get("experimentMode") is not True:
+        report["checks"][-1] = {"name": "ADMIN authentication and experiment mode", "status": "FAIL",
+                               "reason": "backend experiment mode is disabled"}
+        mode = None
+
+    policy = _record_check(report, "unchanged manual recommendation policy",
+                           lambda: api.call("GET", "/api/policy"))
+    if policy:
+        expected = requirements["policy"]
+        differences = {key: {"expected": value, "actual": policy.get(key)}
+                       for key, value in expected.items() if policy.get(key) != value}
+        if differences:
+            report["checks"][-1] = {"name": "unchanged manual recommendation policy", "status": "FAIL",
+                                   "reason": f"policy differs from registered values: {differences}",
+                                   "evidence": policy}
+            policy = None
+
+    ml_status = _record_check(report, "ML service health and trained-model identity",
+                              lambda: validate_ml_predictor(api.call("GET", "/api/ml/status")))
+    topology_response = _record_check(report, "baseline topology loaded",
+                                      lambda: api.call("GET", "/api/topology"))
+    topology = None
+    if topology_response:
+        if topology_response.get("loaded") and topology_response.get("topology"):
+            topology = topology_response["topology"]
+            report["checks"][-1]["evidence"] = {
+                "loaded": True, "switch_count": len(topology["switches"]),
+                "link_count": len(topology["links"]), "group_count": len(topology["groups"]),
+                "target_link_id": pilot["target_link_id"]}
+        else:
+            report["checks"][-1] = {"name": "baseline topology loaded", "status": "FAIL",
+                                    "reason": topology_response.get("error") or "topology is not loaded"}
+
+    network = _record_check(report, "ODL, live network, and twin health", lambda: health(api))
+    if network:
+        controller = network.get("controller", {})
+        agent = network.get("agent", {})
+        if (controller.get("reachable") is not True or int(controller.get("connectedSwitches", 0)) < 1
+                or agent.get("status") != "UP" or not agent.get("live") or not agent.get("twin")):
+            report["checks"][-1] = {"name": "ODL, live network, and twin health", "status": "FAIL",
+                                    "reason": f"network/controller health is incomplete: {controller}, {agent}"}
+            network = None
+        else:
+            report["checks"][-1]["evidence"] = {"odl_reachable": True,
+                                                "connected_switches": controller["connectedSwitches"],
+                                                "agent_status": agent["status"], "live_up": agent["live"],
+                                                "twin_up": agent["twin"]}
+
+    telemetry = _record_check(report, "fresh ODL baseline telemetry", lambda: api.call("GET", "/api/telemetry/latest"))
+    if telemetry and (telemetry.get("source") != "ODL" or telemetry.get("stale") is not False):
+        report["checks"][-1] = {"name": "fresh ODL baseline telemetry", "status": "FAIL",
+                                "reason": f"telemetry source/staleness invalid: {telemetry.get('source')}, "
+                                          f"stale={telemetry.get('stale')}"}
+        telemetry = None
+    elif telemetry:
+        report["checks"][-1]["evidence"] = {"source": telemetry.get("source"),
+                                            "polled_at": telemetry.get("polledAt"),
+                                            "stale": telemetry.get("stale")}
+
+    active = _record_check(report, "no active enforcement or live workload",
+                           lambda: {"enforcements": active_enforcements(api),
+                                    "live_traffic": (network or {}).get("liveTraffic")})
+    active_clear = False
+    if active:
+        active_actions = active["enforcements"]
+        live = active["live_traffic"] or {}
+        active_clear = not active_actions and not live.get("running") and int(live.get("streams", 0)) == 0
+        if not active_clear:
+            report["checks"][-1] = {"name": "no active enforcement or live workload", "status": "FAIL",
+                                    "reason": "active enforcement or live workload exists",
+                                    "evidence": {"enforcements": active_actions, "live_traffic": live}}
+
+    agent_url = os.getenv("EDGE_AGENT_URL", "http://localhost:8000")
+    agent_token = os.getenv("EDGE_AGENT_TOKEN")
+    agent_health = None
+    agent_topology = None
+    if not agent_token:
+        report["checks"].append({"name": "twin-agent credentials and topology match",
+                                 "status": "FAIL", "reason": "EDGE_AGENT_TOKEN is not configured"})
+    else:
+        agent_health = _record_check(
+            report, "twin-agent credentials and topology match",
+            lambda: _agent_call(agent_url, agent_token, "/health"))
+        if agent_health:
+            try:
+                agent_topology = _agent_call(agent_url, agent_token, "/topology")
+                if not topology or _topology_signature(topology) != _topology_signature(agent_topology):
+                    raise RuntimeError("backend topology differs from twin-agent topology")
+                report["checks"][-1]["evidence"] = {
+                    "agent_version": agent_health.get("agentVersion"), "twin": agent_health.get("twin"),
+                    "topology_matches": True}
+            except Exception as exc:
+                report["checks"][-1] = {"name": "twin-agent credentials and topology match", "status": "FAIL",
+                                        "reason": f"{type(exc).__name__}: {exc}"}
+                agent_health = None
+
+    route_evidence = None
+    twin_request = None
+    if topology:
+        def verify_route():
+            spec = build_twin_preflight(topology, pilot)
+            return spec["evidence"]
+        route_evidence = _record_check(report, "selected topology link has an alternate workload route",
+                                       verify_route)
+        if route_evidence:
+            twin_request = build_twin_preflight(topology, pilot)
+
+    def latest_ml_evidence():
+        run = api.call("GET", "/api/predictions/latest")
+        identity = validate_ml_forecast(run, requirements["expected_model_version"],
+                                        int(requirements["max_prediction_age_sec"]))
+        return {"run": run, "identity": identity}
+    latest_result = _record_check(report, "fresh ML prediction-source identity", latest_ml_evidence)
+    latest_run = latest_result["run"] if latest_result else None
+    latest = latest_result["identity"] if latest_result else None
+
+    target_forecast = None
+    if latest and latest_run:
+        forecasts = [f for f in latest_run.get("forecasts", [])
+                     if f.get("linkId") == pilot["target_link_id"]]
+        if forecasts:
+            target_forecast = max(forecasts, key=lambda f: f["predictedUtilization"])
+        if not target_forecast:
+            report["checks"].append({"name": "natural forecast targets selected link",
+                                     "status": "FAIL", "reason": "latest ML run has no forecast for "
+                                     + pilot["target_link_id"]})
+        elif not policy:
+            report["checks"].append({"name": "natural forecast targets selected link",
+                                     "status": "FAIL", "reason": "recommendation policy was not verified"})
+        elif policy and (target_forecast["predictedUtilization"] < policy["congestionUtilThreshold"]
+                         or target_forecast["congestionRisk"] < policy["congestionRiskThreshold"]):
+            report["checks"].append({
+                "name": "natural forecast targets selected link", "status": "FAIL",
+                "reason": "selected link does not meet the unchanged congestion trigger",
+                "evidence": target_forecast})
+        else:
+            report["checks"].append({"name": "natural forecast targets selected link", "status": "PASS",
+                                     "evidence": target_forecast})
+    else:
+        report["checks"].append({"name": "natural forecast targets selected link", "status": "FAIL",
+                                 "reason": "fresh ML forecast was not verified"})
+
+    candidate_ready = (mode is not None and policy is not None and ml_status is not None
+                       and topology is not None and network is not None and telemetry is not None
+                       and active is not None and active_clear and not any(
+                           c["name"] == "twin-agent credentials and topology match" and c["status"] == "FAIL"
+                           for c in report["checks"]) and twin_request is not None)
+    if candidate_ready:
+        try:
+            config_doc = yaml.safe_load((ROOT / "backend" / "src" / "main" / "resources"
+                                         / "application.yml").read_text(encoding="utf-8"))
+            weights = config_doc["edge"]["improvement"]
+            if weights != requirements["improvement_weights"]:
+                raise RuntimeError(f"configured KPI improvement weights changed: {weights}")
+            baseline_request = {"flows": twin_request["baseline_flows"], "meters": [],
+                                "traffic": twin_request["traffic"], "probes": twin_request["probes"],
+                                "durationSec": 8, "protocol": "UDP"}
+            candidate_request = {**baseline_request,
+                                 "flows": twin_request["baseline_flows"] + twin_request["candidate_flows"]}
+            baseline_result = _agent_call(agent_url, agent_token, "/twin/simulate", baseline_request)
+            candidate_result = _agent_call(agent_url, agent_token, "/twin/simulate", candidate_request)
+            baseline_kpis = _twin_kpis(baseline_result, pilot["target_link_id"])
+            candidate_kpis = _twin_kpis(candidate_result, pilot["target_link_id"])
+            raw_improvement = twin_raw_improvement(baseline_kpis, candidate_kpis, weights)
+            demands = {g["name"]: float(config_doc["edge"]["twin"]["min-class-demand-mbps"])
+                       for g in topology["groups"] if not g["server"]}
+            demands[pilot["traffic_class_id"]] = float(pilot["demand_mbps"])
+            reroutes = sorted(demands, key=lambda group: (-demands[group], group))
+            limits = sorted((group for group in demands
+                             if next(g for g in topology["groups"] if g["name"] == group)["priority"].upper()
+                             != "HIGH" and demands[group] > 0),
+                            key=lambda group: (-demands[group], group))
+            ordered_candidates = []
+            for index in range(max(len(reroutes), len(limits))):
+                if index < len(reroutes):
+                    ordered_candidates.append(("REROUTE", reroutes[index]))
+                if index < len(limits):
+                    ordered_candidates.append(("RATE_LIMIT", limits[index]))
+            rank = ordered_candidates.index(("REROUTE", pilot["traffic_class_id"])) + 1
+            candidate_count = len(ordered_candidates)
+            selectable = raw_improvement > float(policy["minImprovement"])
+            details = {**twin_request["evidence"], "candidate_rank": rank,
+                       "candidate_count_before_policy_cap": candidate_count,
+                       "candidate_count_after_policy_cap": min(candidate_count, int(policy["maxCandidates"])),
+                       "policy_max_candidates": policy["maxCandidates"],
+                       "min_improvement": policy["minImprovement"],
+                       "raw_improvement": raw_improvement, "candidate_status":
+                           "SELECTABLE" if selectable else "NO_GAIN",
+                       "baseline_twin_kpis": baseline_kpis, "candidate_twin_kpis": candidate_kpis,
+                       "baseline_warnings": baseline_result.get("warnings", []),
+                       "candidate_warnings": candidate_result.get("warnings", [])}
+            passed = (rank <= int(policy["maxCandidates"]) and selectable)
+            report["checks"].append({"name": "candidate generation and unchanged-policy twin gate",
+                                     "status": "PASS" if passed else "FAIL", "evidence": details,
+                                     **({} if passed else {"reason": "candidate is not selectable under "
+                                       "the registered minImprovement/maxCandidates policy"})})
+        except Exception as exc:
+            report["checks"].append({"name": "candidate generation and unchanged-policy twin gate",
+                                     "status": "FAIL", "reason": f"{type(exc).__name__}: {exc}"})
+    else:
+        report["checks"].append({"name": "candidate generation and unchanged-policy twin gate",
+                                 "status": "FAIL", "reason": "required service/topology preconditions failed"})
+
+    report["go_no_go"] = "GO" if all(c["status"] == "PASS" for c in report["checks"]) else "NO_GO"
+    report["preflight_finished_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
+    report["execution_authorized"] = False
+    report["checks_summary"] = {status: sum(c["status"] == status for c in report["checks"])
+                                for status in ("PASS", "FAIL")}
+    return report
+
+
 def active_enforcements(api: Api):
     rows = api.call("GET", "/api/enforcements")
     return [e for e in rows if e.get("status") in ACTIVE]
@@ -170,8 +631,48 @@ def check_baseline(api: Api):
                            + ", ".join(str(e.get("id")) for e in active))
 
 
+def validate_attempt_prerequisites(api, config):
+    preflight = config["preflight"]
+    mode = api.call("GET", "/api/experiments/status")
+    if mode.get("role") != "ADMIN" or mode.get("experimentMode") is not True:
+        raise RuntimeError("not run: ADMIN authorization and backend experiment mode are required")
+    validate_ml_predictor(api.call("GET", "/api/ml/status"))
+    forecast_run = api.call("GET", "/api/predictions/latest")
+    validate_ml_forecast(forecast_run, preflight["expected_model_version"],
+                         int(preflight["max_prediction_age_sec"]))
+    policy = api.call("GET", "/api/policy")
+    if any(policy.get(key) != value for key, value in preflight["policy"].items()):
+        raise RuntimeError("not run: recommendation policy changed from the registered values")
+    target_forecasts = [f for f in forecast_run.get("forecasts", [])
+                        if f.get("linkId") == config["pilot"]["target_link_id"]]
+    target_forecast = max(target_forecasts, key=lambda f: f["predictedUtilization"], default=None)
+    if (target_forecast is None
+            or target_forecast["predictedUtilization"] < policy["congestionUtilThreshold"]
+            or target_forecast["congestionRisk"] < policy["congestionRiskThreshold"]):
+        raise RuntimeError("not run: natural ML forecast does not meet the unchanged congestion trigger "
+                           "for " + config["pilot"]["target_link_id"])
+    network = health(api)
+    if network.get("controller", {}).get("reachable") is not True:
+        raise RuntimeError("not run: ODL is unreachable")
+    telemetry = api.call("GET", "/api/telemetry/latest")
+    if telemetry.get("source") != "ODL" or telemetry.get("stale") is not False:
+        raise RuntimeError("not run: ODL baseline telemetry is stale or unavailable")
+    check_baseline(api)
+    live = network.get("liveTraffic") or {}
+    if live.get("running") or int(live.get("streams", 0)) > 0:
+        raise RuntimeError("not run: an unrelated live workload is active")
+    topology = api.call("GET", "/api/topology")
+    if not topology.get("loaded") or not topology.get("topology"):
+        raise RuntimeError("not run: baseline topology is not loaded")
+    spec = build_twin_preflight(topology["topology"], config["pilot"])
+    return {"ml_model_version": preflight["expected_model_version"],
+            "target_link_id": config["pilot"]["target_link_id"],
+            "reroute_path": spec["evidence"]["reroute_path"],
+            "policy": policy}
+
+
 def fresh_recommendation(api: Api, prior_ids: set[int], prediction_run_id: str,
-                         timeout_sec: int, poll_sec: int):
+                         timeout_sec: int, poll_sec: int, run_record=None):
     deadline = time.monotonic() + timeout_sec
     while time.monotonic() < deadline:
         for item in api.call("GET", "/api/recommendations"):
@@ -181,6 +682,19 @@ def fresh_recommendation(api: Api, prior_ids: set[int], prediction_run_id: str,
             rec = full.get("recommendation", {})
             if rec.get("predictionRunId") != prediction_run_id:
                 continue
+            if run_record is not None:
+                run_record["recommendation_id"] = int(rec["id"])
+                run_record["recommendation_status"] = rec.get("status")
+                run_record["target_link_id"] = rec.get("targetLinkId")
+                run_record["prediction_source"] = rec.get("predictionSource")
+                run_record["predicted_utilization"] = rec.get("predictedUtilization")
+                run_record["prediction_confidence"] = rec.get("confidence")
+                run_record["candidate_rejections"] = [
+                    {"candidate_id": c.get("id"), "action_type": c.get("actionType"),
+                     "traffic_class": c.get("trafficClass"), "status": c.get("status"),
+                     "raw_improvement": c.get("rawImprovement"), "score": c.get("score"),
+                     "note": c.get("note")}
+                    for c in full.get("candidates", [])]
             if rec.get("status") == "PENDING_APPROVAL":
                 return full
             if rec.get("status") in {"FAILED", "NO_ACTION_RECOMMENDED", "REJECTED"}:
@@ -318,35 +832,57 @@ def plot_pairs(paired_by_kpi: dict[str, list], output_dir: Path):
 def record_run(api, config, run_index, repetition, raw_dir):
     pilot = config["pilot"]
     experiment_id = str(uuid.uuid4())
-    run = {"source": "simulation", "run_index": run_index, "repetition": repetition,
+    run = {"source": "simulation", "pilot_id": config.get("experiment_id"),
+           "attempt_id": str(uuid.uuid4()), "run_index": run_index, "repetition": repetition,
            "experiment_id": experiment_id, "protocol": "UDP", "action_type": "REROUTE",
            "status": "running", "started_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+           "evaluation_run_id": None, "evaluation_state": "not_started",
            "enforcement_id": None, "recommendation_id": None, "candidate_id": None}
+    checkpoint_path = raw_dir / "runs.json"
+    save_run_checkpoint(checkpoint_path, run)
     started_traffic = False
     try:
-        health(api)
-        check_baseline(api)
+        run["pre_traffic_gates"] = validate_attempt_prerequisites(api, config)
         prior_ids = {int(r["id"]) for r in api.call("GET", "/api/recommendations")}
-        api.call("POST", "/api/scenarios/live-traffic", {
+        traffic_status = api.call("POST", "/api/scenarios/live-traffic", {
             "demands": {pilot["traffic_class_id"]: float(pilot["demand_mbps"])},
             "durationSec": int(pilot["workload_duration_sec"]), "protocol": "UDP",
             "experimentMode": "RQ2_TWIN_FIDELITY", "experimentId": experiment_id,
         })
         started_traffic = True
+        run["workload_status"] = traffic_status
+        if (traffic_status.get("protocol") != "UDP"
+                or int(traffic_status.get("streams", 0)) != 4
+                or abs(float(traffic_status.get("offeredMbps", 0)) - float(pilot["demand_mbps"])) > 0.05
+                or traffic_status.get("experimentId") != experiment_id):
+            raise RuntimeError(f"generated UDP workload did not match registered profile: {traffic_status}")
         time.sleep(int(pilot["workload_startup_sec"]))
         evaluation = api.call("POST", "/api/recommendations/evaluate")
+        run["evaluation_run_id"] = evaluation["runId"]
+        run["prediction_run_id"] = evaluation["runId"]
+        run["evaluation_provider"] = evaluation.get("provider")
+        run["evaluation_state"] = "started"
+        save_run_checkpoint(checkpoint_path, run)
+        if evaluation.get("provider") != "ML":
+            raise RuntimeError(f"evaluation did not use required ML provider: {evaluation.get('provider')}")
         recommendation = fresh_recommendation(api, prior_ids, evaluation["runId"],
                                               int(pilot["recommendation_timeout_sec"]),
-                                              int(pilot["poll_interval_sec"]))
+                                              int(pilot["poll_interval_sec"]), run)
+        run["evaluation_state"] = "recommendation_received"
         rec = recommendation["recommendation"]
         run["recommendation_id"] = int(rec["id"])
-        run["prediction_run_id"] = evaluation["runId"]
+        if rec.get("targetLinkId") != pilot["target_link_id"]:
+            raise RuntimeError(f"forecast target {rec.get('targetLinkId')} does not match registered "
+                               f"REROUTE target {pilot['target_link_id']}")
         reroutes = [c for c in recommendation.get("candidates", [])
                     if c.get("status") == "SELECTABLE" and c.get("actionType") == "REROUTE"]
         selected_id = rec.get("selectedCandidateId")
         candidate = next((c for c in reroutes if c.get("id") == selected_id), None)
         if candidate is None:
             raise RuntimeError("the recommendation has no twin-selectable selected REROUTE candidate")
+        if candidate.get("trafficClass") != pilot["traffic_class_id"]:
+            raise RuntimeError(f"selected REROUTE workload class {candidate.get('trafficClass')} does not "
+                               f"match registered class {pilot['traffic_class_id']}")
         run["candidate_id"] = int(candidate["id"])
         run["baseline_twin_kpi"] = json.loads(rec["baselineKpiJson"]) if rec.get("baselineKpiJson") else None
         run["candidate_twin_kpi"] = json.loads(candidate["twinKpiJson"]) if candidate.get("twinKpiJson") else None
@@ -409,6 +945,7 @@ def record_run(api, config, run_index, repetition, raw_dir):
             run["cleanup_failure"] = (run.get("cleanup_failure", "") + f" final health/baseline: {exc}").strip()
     run["finished_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
     append_jsonl(raw_dir / "runs.jsonl", run)
+    save_run_checkpoint(checkpoint_path, run)
     return run
 
 
@@ -468,7 +1005,7 @@ def main():
                         help="pilot is five attempts; after pilot validation, target 10-15 valid repetitions")
     parser.add_argument("--pilot-validation", help="completed five-run pilot summary JSON required for 10-15 valid repetitions")
     parser.add_argument("--preflight-only", action="store_true",
-                        help="verify Spring-configured ADMIN authentication and experiment mode without starting traffic")
+                        help="run service/topology/prediction/twin gates without generating live traffic")
     args = parser.parse_args()
     config_path = (ROOT / args.config).resolve()
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
@@ -511,6 +1048,32 @@ def main():
         if not username or not password:
             print(f"ADMIN preflight failed: {exc if 'exc' in locals() else 'credentials are unavailable'}")
             return 1
+        if config.get("preflight"):
+            api = Api(args.api, username, password)
+            try:
+                report = run_read_only_preflight(api, config, username, password)
+            except Exception as preflight_exc:
+                report = {"experiment": config["experiment"], "experiment_id": config.get("experiment_id"),
+                          "phase": config["phase"], "go_no_go": "NO_GO",
+                          "live_traffic_started": False, "production_policy_changed": False,
+                          "execution_authorized": False,
+                          "checks": [{"name": "read-only preflight", "status": "FAIL",
+                                      "reason": f"{type(preflight_exc).__name__}: {preflight_exc}"}],
+                          "preflight_finished_utc": dt.datetime.now(dt.timezone.utc).isoformat()}
+            report_path = ROOT / "results" / "preflight" / f"{config['experiment_id']}.json"
+            if report_path.exists():
+                print(f"preflight report already exists; refusing to overwrite: {report_path}")
+                return 1
+            report_path.parent.mkdir(parents=True, exist_ok=True)
+            report["config_sha256"] = sha256_file(config_path)
+            report["config_path"] = str(config_path.relative_to(ROOT))
+            write_json(report_path, report)
+            print(f"Preflight: {report['go_no_go']}")
+            print(f"Report: {report_path}")
+            for check in report.get("checks", []):
+                print(f"{check['status']}: {check['name']}"
+                      + (f" — {check['reason']}" if check.get("reason") else ""))
+            return 0 if report["go_no_go"] == "GO" else 2
         try:
             api = Api(args.api, username, password)
             mode = api.call("GET", "/api/experiments/status")
@@ -533,7 +1096,8 @@ def main():
     raw_dir = ROOT / "results" / "raw" / config["experiment"] / timestamp
     raw_dir.mkdir(parents=True, exist_ok=False)
     (raw_dir / "config.yaml").write_text(config_path.read_text(encoding="utf-8"), encoding="utf-8")
-    metadata = {"experiment": config["experiment"], "phase": config["phase"], "status": "not_run",
+    metadata = {"experiment": config["experiment"], "experiment_id": config.get("experiment_id"),
+                "phase": config["phase"], "status": "not_run",
                 "source": "simulation", "started_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
                 "git_commit": git_commit(), "config_sha256": sha256_file(config_path),
                 "python": platform.python_version(), "platform": platform.platform(),

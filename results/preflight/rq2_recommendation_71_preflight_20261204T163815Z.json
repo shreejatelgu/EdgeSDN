@@ -1,0 +1,92 @@
+{
+  "report_type": "read_only_rq2_recommendation_preflight",
+  "monitoring_status": "PREFLIGHT_FAILED",
+  "observation_timestamp_utc": "2026-12-04T16:38:15.076488+00:00",
+  "recommendation_claims_from_request": {
+    "recommendation_id": 71,
+    "run_id": "9ac831ad-e4da-4765-a652-b0b8120af59c",
+    "candidate_id": 81,
+    "source": "ML/SHAP",
+    "status": "PENDING_APPROVAL",
+    "action": "REROUTE",
+    "route": [
+      "a6",
+      "d4",
+      "c2",
+      "d1",
+      "a2"
+    ],
+    "separate_recommendation_72_rule_based_excluded": true,
+    "verification": "USER_SUPPLIED_NOT_VERIFIED"
+  },
+  "authentication_check": {
+    "method": "GET",
+    "path": "/api/experiments/status",
+    "username_variable_available": false,
+    "password_variable_available": false,
+    "http_status": 401,
+    "error_type": null,
+    "verified_admin": false,
+    "role": null,
+    "experiment_mode": null
+  },
+  "failed_checks": [
+    {
+      "check": "ADMIN authentication",
+      "reason": "ADMIN authentication could not be verified; the approved environment credentials were unavailable or the read-only request failed."
+    }
+  ],
+  "blocked_checks": [
+    {
+      "check": "Recommendation 71 belongs to a fresh forecast",
+      "status": "NOT_VERIFIED_AUTHENTICATION_GATE"
+    },
+    {
+      "check": "Prediction source is ML/SHAP and fallback is false",
+      "status": "NOT_VERIFIED_AUTHENTICATION_GATE"
+    },
+    {
+      "check": "Exact model/checkpoint and forecast timestamp",
+      "status": "NOT_VERIFIED_AUTHENTICATION_GATE"
+    },
+    {
+      "check": "Candidate 81 remains SELECTABLE",
+      "status": "NOT_VERIFIED_AUTHENTICATION_GATE"
+    },
+    {
+      "check": "Candidate route matches current topology",
+      "status": "NOT_VERIFIED_AUTHENTICATION_GATE"
+    },
+    {
+      "check": "ODL health and baseline routing",
+      "status": "NOT_VERIFIED_AUTHENTICATION_GATE"
+    },
+    {
+      "check": "No active enforcement",
+      "status": "NOT_VERIFIED_AUTHENTICATION_GATE"
+    },
+    {
+      "check": "Experiment mode and live KPI collection availability",
+      "status": "NOT_VERIFIED_AUTHENTICATION_GATE"
+    },
+    {
+      "check": "KPI meaning and units from current recommendation evidence",
+      "status": "NOT_VERIFIED_AUTHENTICATION_GATE"
+    },
+    {
+      "check": "Twin cause of 100% maximum utilization and 79.6% protected loss",
+      "status": "NOT_VERIFIED_AUTHENTICATION_GATE"
+    },
+    {
+      "check": "Safe revert checks are available",
+      "status": "NOT_VERIFIED_AUTHENTICATION_GATE"
+    }
+  ],
+  "forecast_inspected": false,
+  "live_traffic_started": false,
+  "recommendation_approved": false,
+  "candidate_executed": false,
+  "production_policy_changed": false,
+  "original_pilot_records_modified": false,
+  "stop_reason": "No recommendation or operational-state endpoints were queried because ADMIN authentication was not verified."
+}

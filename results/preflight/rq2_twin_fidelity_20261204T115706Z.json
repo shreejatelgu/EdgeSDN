@@ -1,0 +1,1437 @@
+{
+  "experiment": "rq2_twin_fidelity",
+  "experiment_id": "rq2_twin_fidelity_20261204T115706Z",
+  "phase": "2A",
+  "preflight_started_utc": "2026-12-04T12:01:13.261072+00:00",
+  "live_traffic_started": false,
+  "production_policy_changed": false,
+  "checks": [
+    {
+      "name": "ADMIN authentication and experiment mode",
+      "status": "PASS",
+      "evidence": {
+        "role": "ADMIN",
+        "experimentMode": true
+      }
+    },
+    {
+      "name": "unchanged manual recommendation policy",
+      "status": "PASS",
+      "evidence": {
+        "id": 1,
+        "approvalMode": "MANUAL",
+        "weightImprovement": 0.5,
+        "weightConfidence": 0.2,
+        "weightRisk": 0.3,
+        "congestionUtilThreshold": 0.8,
+        "congestionRiskThreshold": 0.5,
+        "minImprovement": 0.05,
+        "maxCandidates": 3,
+        "rateLimitFraction": 0.6,
+        "autoMaxRisk": 0.25,
+        "autoMinScore": 0.35,
+        "autoMinConfidence": 0.6,
+        "autoAllowedActions": "REROUTE",
+        "autoMaxPerHour": 3,
+        "recommendationTtlMinutes": 15,
+        "monitorWindowSec": 180,
+        "rollbackUtilIncreasePct": 15.0,
+        "rollbackLatencyIncreasePct": 50.0,
+        "rollbackLossPct": 5.0,
+        "updatedAt": "2026-11-29T09:46:11.342731Z",
+        "updatedBy": "admin"
+      }
+    },
+    {
+      "name": "ML service health and trained-model identity",
+      "status": "PASS",
+      "evidence": {
+        "active_provider": "ML",
+        "reachable": true,
+        "model_version": "lstm-20261015-1450",
+        "model_type": "LstmForecaster",
+        "is_trained_model": true
+      }
+    },
+    {
+      "name": "baseline topology loaded",
+      "status": "PASS",
+      "evidence": {
+        "loaded": true,
+        "switch_count": 12,
+        "link_count": 15,
+        "group_count": 6,
+        "target_link_id": "c1-d4"
+      }
+    },
+    {
+      "name": "ODL, live network, and twin health",
+      "status": "PASS",
+      "evidence": {
+        "odl_reachable": true,
+        "connected_switches": 12,
+        "agent_status": "UP",
+        "live_up": true,
+        "twin_up": true
+      }
+    },
+    {
+      "name": "fresh ODL baseline telemetry",
+      "status": "PASS",
+      "evidence": {
+        "source": "ODL",
+        "polled_at": "2026-12-04T12:01:09.675036661Z",
+        "stale": false
+      }
+    },
+    {
+      "name": "no active enforcement or live workload",
+      "status": "PASS",
+      "evidence": {
+        "enforcements": [],
+        "live_traffic": {
+          "running": false,
+          "streams": 0,
+          "offeredMbps": 0,
+          "deliveredMbps": null,
+          "deliveredByClass": {},
+          "offeredByClass": {},
+          "experimentId": null,
+          "protocol": "UDP",
+          "remainingSec": 0
+        }
+      }
+    },
+    {
+      "name": "twin-agent credentials and topology match",
+      "status": "PASS",
+      "evidence": {
+        "agent_version": "1.0.0",
+        "twin": true,
+        "topology_matches": true
+      }
+    },
+    {
+      "name": "selected topology link has an alternate workload route",
+      "status": "PASS",
+      "evidence": {
+        "target_link_id": "c1-d4",
+        "traffic_class_id": "EXAM_HALL",
+        "baseline_path": [
+          "a6",
+          "d4",
+          "c1",
+          "d1",
+          "a1"
+        ],
+        "reroute_path": [
+          "a6",
+          "d4",
+          "c2",
+          "d1",
+          "a1"
+        ],
+        "demand_mbps": 25.0,
+        "traffic_flow_count": 14,
+        "target_class_flow_count": 4,
+        "traffic_offered_mbps": 28.98,
+        "candidate_type": "REROUTE",
+        "candidate_policy_eligible_by_topology": true
+      }
+    },
+    {
+      "name": "fresh ML prediction-source identity",
+      "status": "PASS",
+      "evidence": {
+        "run": {
+          "runId": "8ae99a67-1e25-4df8-9bc6-780c86549636",
+          "generatedAt": "2026-12-04T12:00:02.698907536Z",
+          "provider": "ML",
+          "fallbackUsed": false,
+          "fallbackReason": null,
+          "forecasts": [
+            {
+              "linkId": "c1-c2",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.015897944569587708,
+              "lower": 0.015897944569587708,
+              "upper": 0.015897944569587708,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 2.691736654014676e-06,
+                  "contribution": -0.12326782592572272,
+                  "description": "Current load 0% (window average 13%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.009824361884966493,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-c2",
+              "horizonMinutes": 30,
+              "predictedUtilization": 0.02961435168981552,
+              "lower": 0.02961435168981552,
+              "upper": 0.02961435168981552,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 2.691736654014676e-06,
+                  "contribution": -0.12134352838620543,
+                  "description": "Current load 0% (window average 13%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.015032765921205282,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-c2",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.05648220330476761,
+              "lower": 0.05648220330476761,
+              "upper": 0.05648220330476761,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 2.691736654014676e-06,
+                  "contribution": -0.11741234920918941,
+                  "description": "Current load 0% (window average 13%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.02794492058455944,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d1",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.016958780586719513,
+              "lower": 0.016958780586719513,
+              "upper": 0.016958780586719513,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -0.1997470350470394,
+                  "description": "Current load 0% (window average 20%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.010557563742622733,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d1",
+              "horizonMinutes": 30,
+              "predictedUtilization": 0.03166617453098297,
+              "lower": 0.03166617453098297,
+              "upper": 0.03166617453098297,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -0.19680763175711036,
+                  "description": "Current load 0% (window average 20%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.017025777604430914,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d1",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.059505753219127655,
+              "lower": 0.059505753219127655,
+              "upper": 0.059505753219127655,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -0.19064023345708847,
+                  "description": "Current load 0% (window average 20%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.03223377466201782,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d1",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.014830037020146847,
+              "lower": 0.014830037020146847,
+              "upper": 0.014830037020146847,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.009055969770997763,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -6.239861249923706e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d1",
+              "horizonMinutes": 30,
+              "predictedUtilization": 0.027525462210178375,
+              "lower": 0.027525462210178375,
+              "upper": 0.027525462210178375,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.012896949891000986,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -6.058253347873688e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d1",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.052861593663692474,
+              "lower": 0.052861593663692474,
+              "upper": 0.052861593663692474,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.02151784487068653,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -5.867332220077515e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d2",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.01695871911942959,
+              "lower": 0.01695871911942959,
+              "upper": 0.01695871911942959,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -0.1997425735462457,
+                  "description": "Current load 0% (window average 20%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.010557511122897267,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d2",
+              "horizonMinutes": 30,
+              "predictedUtilization": 0.03166604042053223,
+              "lower": 0.03166604042053223,
+              "upper": 0.03166604042053223,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -0.1968032200820744,
+                  "description": "Current load 0% (window average 20%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.017025642562657595,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d2",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.05950556695461273,
+              "lower": 0.05950556695461273,
+              "upper": 0.05950556695461273,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -0.19063591212034225,
+                  "description": "Current load 0% (window average 20%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.03223355859518051,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d2",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.014830034226179123,
+              "lower": 0.014830034226179123,
+              "upper": 0.014830034226179123,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.00905597023665905,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -2.6961788535118103e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d2",
+              "horizonMinutes": 30,
+              "predictedUtilization": 0.02752544730901718,
+              "lower": 0.02752544730901718,
+              "upper": 0.02752544730901718,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.012896939180791378,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -2.644956111907959e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d2",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.052861567586660385,
+              "lower": 0.052861567586660385,
+              "upper": 0.052861567586660385,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.021517803892493248,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -2.6263296604156494e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d3",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.01696097105741501,
+              "lower": 0.01696097105741501,
+              "upper": 0.01696097105741501,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": -0.19974220707081258,
+                  "description": "Current load 0% (window average 20%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.010557519039139152,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d3",
+              "horizonMinutes": 30,
+              "predictedUtilization": 0.03166825324296951,
+              "lower": 0.03166825324296951,
+              "upper": 0.03166825324296951,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": -0.19680288014933467,
+                  "description": "Current load 0% (window average 20%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.01702566770836711,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d3",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.0595078207552433,
+              "lower": 0.0595078207552433,
+              "upper": 0.0595078207552433,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": -0.190635584294796,
+                  "description": "Current load 0% (window average 20%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.03223368152976036,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d3",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.01483227126300335,
+              "lower": 0.01483227126300335,
+              "upper": 0.01483227126300335,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.009055953472852707,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": 1.905485987663269e-06,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d3",
+              "horizonMinutes": 30,
+              "predictedUtilization": 0.027527635917067528,
+              "lower": 0.027527635917067528,
+              "upper": 0.027527635917067528,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.01289691124111414,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": 1.8766149878501892e-06,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d3",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.05286375433206558,
+              "lower": 0.05286375433206558,
+              "upper": 0.05286375433206558,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.02151782065629959,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": 1.8440186977386475e-06,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d4",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0171770341694355,
+              "lower": 0.0171770341694355,
+              "upper": 0.0171770341694355,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -0.19986079819500446,
+                  "description": "Current load 0% (window average 20%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.010664558038115501,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d4",
+              "horizonMinutes": 30,
+              "predictedUtilization": 0.03208755701780319,
+              "lower": 0.03208755701780319,
+              "upper": 0.03208755701780319,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -0.19681533752009273,
+                  "description": "Current load 0% (window average 20%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.017232525628060102,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d4",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.060075465589761734,
+              "lower": 0.060075465589761734,
+              "upper": 0.060075465589761734,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -0.1905604861676693,
+                  "description": "Current load 0% (window average 20%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.032508015632629395,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d4",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.014830042608082294,
+              "lower": 0.014830042608082294,
+              "upper": 0.014830042608082294,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.009055973961949348,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -6.677582859992981e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d4",
+              "horizonMinutes": 30,
+              "predictedUtilization": 0.027525467798113823,
+              "lower": 0.027525467798113823,
+              "upper": 0.027525467798113823,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.012896952219307423,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -6.48200511932373e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d4",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.05286160483956337,
+              "lower": 0.05286160483956337,
+              "upper": 0.05286160483956337,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.02151785045862198,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.591786364471773e-06,
+                  "contribution": -6.295740604400635e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a1-d1",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.01734110899269581,
+              "lower": 0.01734110899269581,
+              "upper": 0.01734110899269581,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": -0.21248449315316975,
+                  "description": "Current load 0% (window average 22%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.010800645919516683,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a1-d1",
+              "horizonMinutes": 30,
+              "predictedUtilization": 0.032402317970991135,
+              "lower": 0.032402317970991135,
+              "upper": 0.032402317970991135,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": -0.20932050049304962,
+                  "description": "Current load 0% (window average 22%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.01754116639494896,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a1-d1",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.06050822511315346,
+              "lower": 0.06050822511315346,
+              "upper": 0.06050822511315346,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": -0.20286418870091438,
+                  "description": "Current load 0% (window average 22%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.03306364268064499,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a2-d1",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.017341572791337967,
+              "lower": 0.017341572791337967,
+              "upper": 0.017341572791337967,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": -0.21250815480016172,
+                  "description": "Current load 0% (window average 22%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.010800989111885428,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a2-d1",
+              "horizonMinutes": 30,
+              "predictedUtilization": 0.03240320086479187,
+              "lower": 0.03240320086479187,
+              "upper": 0.03240320086479187,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": -0.20934387762099504,
+                  "description": "Current load 0% (window average 22%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.017541912384331226,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a2-d1",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.06050944700837135,
+              "lower": 0.06050944700837135,
+              "upper": 0.06050944700837135,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": -0.202887162566185,
+                  "description": "Current load 0% (window average 22%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.033064890652894974,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a3-d2",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.017223717644810677,
+              "lower": 0.017223717644810677,
+              "upper": 0.017223717644810677,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": -0.21393017610535026,
+                  "description": "Current load 0% (window average 22%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.010750446002930403,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a3-d2",
+              "horizonMinutes": 30,
+              "predictedUtilization": 0.03217573091387749,
+              "lower": 0.03217573091387749,
+              "upper": 0.03217573091387749,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": -0.2108185850083828,
+                  "description": "Current load 0% (window average 22%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.01744898408651352,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a3-d2",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.06020740047097206,
+              "lower": 0.06020740047097206,
+              "upper": 0.06020740047097206,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": -0.20439140684902668,
+                  "description": "Current load 0% (window average 22%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.03296022675931454,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a4-d2",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0172243844717741,
+              "lower": 0.0172243844717741,
+              "upper": 0.0172243844717741,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": -0.21395497652702034,
+                  "description": "Current load 0% (window average 22%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.010750901652500033,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a4-d2",
+              "horizonMinutes": 30,
+              "predictedUtilization": 0.03217702358961105,
+              "lower": 0.03217702358961105,
+              "upper": 0.03217702358961105,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": -0.2108429973013699,
+                  "description": "Current load 0% (window average 22%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.017449930775910616,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a4-d2",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.06020915135741234,
+              "lower": 0.06020915135741234,
+              "upper": 0.06020915135741234,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 6.887679319333984e-06,
+                  "contribution": -0.20441529713571072,
+                  "description": "Current load 0% (window average 22%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.032961735501885414,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a5-d3",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.017268788069486618,
+              "lower": 0.017268788069486618,
+              "upper": 0.017268788069486618,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 1.03315187516273e-05,
+                  "contribution": -0.21561693330295384,
+                  "description": "Current load 0% (window average 22%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.010779355885460973,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a5-d3",
+              "horizonMinutes": 30,
+              "predictedUtilization": 0.03225957602262497,
+              "lower": 0.03225957602262497,
+              "upper": 0.03225957602262497,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 1.03315187516273e-05,
+                  "contribution": -0.21248019114136696,
+                  "description": "Current load 0% (window average 22%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.017509810626506805,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a5-d3",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.060319896787405014,
+              "lower": 0.060319896787405014,
+              "upper": 0.060319896787405014,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 1.03315187516273e-05,
+                  "contribution": -0.2060200460255146,
+                  "description": "Current load 0% (window average 22%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.033058635890483856,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a6-d4",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.016035715118050575,
+              "lower": 0.016035715118050575,
+              "upper": 0.016035715118050575,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 2.7550718186830636e-06,
+                  "contribution": -0.12899849331006408,
+                  "description": "Current load 0% (window average 13%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.009899444412440062,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a6-d4",
+              "horizonMinutes": 30,
+              "predictedUtilization": 0.029881302267313004,
+              "lower": 0.029881302267313004,
+              "upper": 0.029881302267313004,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 2.7550718186830636e-06,
+                  "contribution": -0.12695868220180273,
+                  "description": "Current load 0% (window average 13%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.015234057791531086,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a6-d4",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.056886762380599976,
+              "lower": 0.056886762380599976,
+              "upper": 0.056886762380599976,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "recentUtilization",
+                  "value": 2.7550718186830636e-06,
+                  "contribution": -0.12280342169106007,
+                  "description": "Current load 0% (window average 13%)"
+                },
+                {
+                  "name": "timeOfDay",
+                  "value": 17.5,
+                  "contribution": 0.02835448645055294,
+                  "description": "Daily/weekly traffic pattern at 17.5h local"
+                }
+              ],
+              "counterfactuals": []
+            }
+          ]
+        },
+        "identity": {
+          "run_id": "8ae99a67-1e25-4df8-9bc6-780c86549636",
+          "generated_at": "2026-12-04T12:00:02.698907536Z",
+          "age_seconds": 75.448,
+          "provider": "ML",
+          "fallback_used": false,
+          "sources": [
+            "ML/SHAP"
+          ],
+          "model_versions": [
+            "lstm-20261015-1450"
+          ],
+          "forecast_count": 45
+        }
+      }
+    },
+    {
+      "name": "natural forecast targets selected link",
+      "status": "FAIL",
+      "reason": "selected link does not meet the unchanged congestion trigger",
+      "evidence": {
+        "linkId": "c1-d4",
+        "horizonMinutes": 60,
+        "predictedUtilization": 0.060075465589761734,
+        "lower": 0.060075465589761734,
+        "upper": 0.060075465589761734,
+        "congestionRisk": 0.0,
+        "confidence": 0.95,
+        "source": "ML/SHAP",
+        "modelVersion": "lstm-20261015-1450",
+        "factors": [
+          {
+            "name": "recentUtilization",
+            "value": 4.591786364471773e-06,
+            "contribution": -0.1905604861676693,
+            "description": "Current load 0% (window average 20%)"
+          },
+          {
+            "name": "timeOfDay",
+            "value": 17.5,
+            "contribution": 0.032508015632629395,
+            "description": "Daily/weekly traffic pattern at 17.5h local"
+          }
+        ],
+        "counterfactuals": []
+      }
+    },
+    {
+      "name": "candidate generation and unchanged-policy twin gate",
+      "status": "PASS",
+      "evidence": {
+        "target_link_id": "c1-d4",
+        "traffic_class_id": "EXAM_HALL",
+        "baseline_path": [
+          "a6",
+          "d4",
+          "c1",
+          "d1",
+          "a1"
+        ],
+        "reroute_path": [
+          "a6",
+          "d4",
+          "c2",
+          "d1",
+          "a1"
+        ],
+        "demand_mbps": 25.0,
+        "traffic_flow_count": 14,
+        "target_class_flow_count": 4,
+        "traffic_offered_mbps": 28.98,
+        "candidate_type": "REROUTE",
+        "candidate_policy_eligible_by_topology": true,
+        "candidate_rank": 1,
+        "candidate_count_before_policy_cap": 8,
+        "candidate_count_after_policy_cap": 3,
+        "policy_max_candidates": 3,
+        "min_improvement": 0.05,
+        "raw_improvement": 0.4941,
+        "candidate_status": "SELECTABLE",
+        "baseline_twin_kpis": {
+          "target_link_utilization": 0.9975,
+          "max_link_utilization": 0.9986,
+          "protected_latency_ms": 49.202799999999996,
+          "protected_loss_pct": 22.55810904071774,
+          "protected_delivered_mbps": 23.314,
+          "protected_offered_mbps": 28.98,
+          "warnings": []
+        },
+        "candidate_twin_kpis": {
+          "target_link_utilization": 0.1439,
+          "max_link_utilization": 1.0,
+          "protected_latency_ms": 11.7208,
+          "protected_loss_pct": 21.87931331953071,
+          "protected_delivered_mbps": 23.606,
+          "protected_offered_mbps": 28.98,
+          "warnings": []
+        },
+        "baseline_warnings": [],
+        "candidate_warnings": []
+      }
+    }
+  ],
+  "go_no_go": "NO_GO",
+  "preflight_finished_utc": "2026-12-04T12:01:48.171143+00:00",
+  "execution_authorized": false,
+  "checks_summary": {
+    "PASS": 11,
+    "FAIL": 1
+  },
+  "config_sha256": "f293c99c958b6fac1e5184fcd6a3827578fa8a3516281ce2d97052d9be6779d7",
+  "config_path": "experiments\\config\\rq2_twin_fidelity_20261204T115706Z.yaml"
+}
