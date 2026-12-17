@@ -122,7 +122,7 @@ public class RuleBasedPredictionProvider implements PredictionProvider {
         Set<String> linkGroups = new HashSet<>(link.groups() == null ? List.of() : link.groups());
         double uplift = 0;
         List<Map.Entry<String, Double>> eventTerms = new ArrayList<>();
-        for (EventInfo e : in.events()) {
+        for (EventInfo e : in.includeEventInputs() ? in.events() : List.<EventInfo>of()) {
             if (linkGroups.isEmpty()) {
                 break;
             }

@@ -40,13 +40,17 @@ public class Recommendation {
     @Column(name = "target_link_id", nullable = false, length = 64)
     private String targetLinkId;
     private int horizonMinutes;
-    private double predictedUtilization;
-    private double congestionRisk;
-    private double confidence;
+    private Double predictedUtilization;
+    private Double congestionRisk;
+    private Double confidence;
+    @Column(name = "measured_utilization")
+    private Double measuredUtilization;
     @Column(length = 80)
     private String predictionSource;
     @Column(length = 40)
     private String predictionRunId;
+    @Column(name = "control_mode", length = 40)
+    private String controlMode;
     @Column(name = "workload_protocol", length = 8)
     private String workloadProtocol;
     @Column(name = "workload_parallel_streams")

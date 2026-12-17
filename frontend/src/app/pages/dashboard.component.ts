@@ -47,7 +47,10 @@ import { TopologyViewComponent } from '../shared/topology-view.component';
               <tr>
                 <td><a [routerLink]="['/recommendations', r.id]">#{{ r.id }}</a></td>
                 <td>{{ r.targetLinkId }}</td>
-                <td>{{ r.predictedUtilization | pct }} in {{ r.horizonMinutes }} min</td>
+                <td>
+                  @if (r.measuredUtilization !== null) { {{ r.measuredUtilization | pct }} measured }
+                  @else { {{ r.predictedUtilization | pct }} in {{ r.horizonMinutes }} min }
+                </td>
                 <td><app-status [value]="r.status" /></td>
               </tr>
             }

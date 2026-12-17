@@ -24,6 +24,7 @@ IPERF_TCP_RE = re.compile(
     re.MULTILINE,
 )
 RTT_RE = re.compile(r"=\s*[\d.]+/([\d.]+)/[\d.]+/[\d.]+\s*ms")
+RTT_SAMPLE_RE = re.compile(r"\btime[=<]([\d.]+)\s*ms\b")
 LOSS_RE = re.compile(r"([\d.]+)% packet loss")
 SS_RETRANS_RE = re.compile(r"\bretrans:\s*\d+\s*/\s*(\d+)")
 UNIT = {"": 1e-6, "K": 1e-3, "M": 1.0, "G": 1000.0}
@@ -80,6 +81,11 @@ def parse_ping(text: str):
     loss = LOSS_RE.search(text or "")
     return (round(float(rtt.group(1)), 3) if rtt else None,
             round(float(loss.group(1)), 2) if loss else 100.0)
+
+
+def parse_ping_samples(text: str):
+    """Return observed per-packet RTTs in milliseconds for percentile reporting."""
+    return [float(value) for value in RTT_SAMPLE_RE.findall(text or "")]
 
 
 def _terminate(procs) -> None:
@@ -175,7 +181,8 @@ def run_measurement(netw, flows: List[TrafficFlow], probes: List[ProbePair], dur
                 proc.kill()
                 out, _ = proc.communicate()
             rtt, loss = parse_ping(_text(out))
-            probe_results.append(dict(tag=p.tag, src=p.src, dst=p.dst, avgRttMs=rtt, lossPct=loss))
+            probe_results.append(dict(tag=p.tag, src=p.src, dst=p.dst, avgRttMs=rtt, lossPct=loss,
+                                      rttSamplesMs=parse_ping_samples(_text(out))))
         time.sleep(0.8)  # let servers print their final reports
     finally:
         _terminate(servers + clients + [pr for _, pr in pings])
@@ -244,7 +251,8 @@ def probe_pairs(netw, pairs: List[ProbePair], count: int) -> List[dict]:
                 proc.kill()
                 out, _ = proc.communicate()
             rtt, loss = parse_ping(_text(out))
-            results.append(dict(tag=p.tag, src=p.src, dst=p.dst, avgRttMs=rtt, lossPct=loss))
+            results.append(dict(tag=p.tag, src=p.src, dst=p.dst, avgRttMs=rtt, lossPct=loss,
+                                rttSamplesMs=parse_ping_samples(_text(out))))
         return results
     finally:
         _terminate([pr for _, pr in procs])

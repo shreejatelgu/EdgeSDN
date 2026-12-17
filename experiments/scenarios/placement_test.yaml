@@ -1,0 +1,16 @@
+scenario: placement_test
+source: simulation
+seed: 20261204
+target_link_id: c1-d4
+traffic_class_id: LAB
+protected_class_ids: [LAB]
+demand_mbps: 25.0
+workload_duration_seconds: 900
+cooldown_seconds: 30
+events:
+  - name: Placement test
+    type: PLACEMENT
+    start_offset_seconds: 60
+    duration_minutes: 30
+    expected_intensity: 0.80
+    affected_groups: []

@@ -61,8 +61,10 @@ public class RecommendationCandidate {
     private double rawImprovement;
     private double kpiImprovement;
     private double risk;
-    private double confidence;
+    private Double confidence;
     private double score;
+    @Column(nullable = false)
+    private boolean simulated = true;
 
     @Column(length = 2000)
     private String improvementBreakdownJson;

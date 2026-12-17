@@ -25,7 +25,11 @@ public final class PredictionModels {
     }
 
     public record PredictionInput(Instant generatedAt, List<Integer> horizonsMinutes, double congestionThreshold,
-                                  List<LinkHistory> links, List<EventInfo> events) {
+                                  List<LinkHistory> links, List<EventInfo> events, boolean includeEventInputs) {
+        public PredictionInput(Instant generatedAt, List<Integer> horizonsMinutes, double congestionThreshold,
+                               List<LinkHistory> links, List<EventInfo> events) {
+            this(generatedAt, horizonsMinutes, congestionThreshold, links, events, true);
+        }
     }
 
     /** A factual-explanation term: contribution is in utilisation units (0.10 = +10 percentage points). */

@@ -6,6 +6,10 @@ import com.edgesdn.common.Exceptions.BadRequestException;
 import com.edgesdn.common.Exceptions.ConflictException;
 import com.edgesdn.common.Exceptions.NotFoundException;
 import com.edgesdn.common.JsonCodec;
+import com.edgesdn.config.ExperimentControlMode;
+import com.edgesdn.config.ExperimentControlModeService;
+import com.edgesdn.config.ExperimentModeGuard;
+import com.edgesdn.enforcement.ExperimentMetricRecorder;
 import com.edgesdn.enforcement.EnforcementService;
 import com.edgesdn.policy.ApprovalMode;
 import com.edgesdn.policy.PolicyConfig;
@@ -36,14 +40,22 @@ public class ApprovalService {
     private final RecommendationCandidateRepository cands;
     private final EnforcementService enforcement;
     private final AuditService audit;
+    private final ExperimentControlModeService controlModes;
+    private final ExperimentModeGuard experimentGuard;
+    private final ExperimentMetricRecorder metricRecorder;
     private final Object lock = new Object();
 
     public ApprovalService(RecommendationRepository recs, RecommendationCandidateRepository cands,
-                           EnforcementService enforcement, AuditService audit) {
+                           EnforcementService enforcement, AuditService audit,
+                           ExperimentControlModeService controlModes, ExperimentModeGuard experimentGuard,
+                           ExperimentMetricRecorder metricRecorder) {
         this.recs = recs;
         this.cands = cands;
         this.enforcement = enforcement;
         this.audit = audit;
+        this.controlModes = controlModes;
+        this.experimentGuard = experimentGuard;
+        this.metricRecorder = metricRecorder;
     }
 
     /**
@@ -71,7 +83,19 @@ public class ApprovalService {
                     .orElseThrow(() -> new BadRequestException("Candidate " + cid + " does not belong to recommendation " + recId));
             if (c.getStatus() != CandidateStatus.SELECTABLE) {
                 throw new BadRequestException("Candidate " + cid + " is " + c.getStatus()
-                        + " and cannot be applied (it was not validated as an improvement in the twin)");
+                        + " and is not eligible for enforcement");
+            }
+            if (!c.isSimulated()) {
+                String controlMode = r.getControlMode();
+                boolean allowedMode = ExperimentControlMode.EDGE_NO_TWIN_GATE.name().equals(controlMode)
+                        || ExperimentControlMode.REACTIVE_THRESHOLD.name().equals(controlMode);
+                boolean activeSession = controlModes.current()
+                        .map(session -> session.controlMode().name().equals(controlMode))
+                        .orElse(false);
+                if (!allowedMode || !activeSession) {
+                    throw new BadRequestException("Unsimulated candidates require their matching active RQ3 experiment mode");
+                }
+                experimentGuard.requireEnabled("RQ3_UNSIMULATED_APPROVAL_" + controlMode, actor);
             }
             enforcement.assertCanApply(c);
 
@@ -95,6 +119,7 @@ public class ApprovalService {
                             + (override ? " (administrator chose the alternative)" : ""), details);
         }
         enforcement.apply(r, c, actor);
+        controlModes.current().ifPresent(session -> metricRecorder.mark("mitigation_applied", session));
         return recs.findById(recId).orElse(r);
     }
 
@@ -135,8 +160,9 @@ public class ApprovalService {
         if (c.getScore() < p.getAutoMinScore()) {
             failed.add(String.format("score %.3f < min %.3f", c.getScore(), p.getAutoMinScore()));
         }
-        if (c.getConfidence() < p.getAutoMinConfidence()) {
-            failed.add(String.format("confidence %.3f < min %.3f", c.getConfidence(), p.getAutoMinConfidence()));
+        if (c.getConfidence() == null || c.getConfidence() < p.getAutoMinConfidence()) {
+            failed.add(c.getConfidence() == null ? "forecast confidence is unavailable"
+                    : String.format("confidence %.3f < min %.3f", c.getConfidence(), p.getAutoMinConfidence()));
         }
         if (!p.allowedAutoActionList().contains(c.getActionType().name())) {
             failed.add("action " + c.getActionType() + " not in auto-allowed list " + p.allowedAutoActionList());

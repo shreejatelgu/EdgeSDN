@@ -3,7 +3,9 @@ import torch
 
 from app.data_gen import LinkSeries, simulate
 from app.features import Event, EventFilter, HORIZONS, MAX_H, WINDOW
+from app.model import _events
 from app.net import Net
+from app.schemas import EventInfo, PredictionInput
 from app.train import (PURGE_MINUTES, WindowDataset, chronological_endpoint_ranges,
                       early_warning_stats, set_seed)
 
@@ -125,3 +127,14 @@ def test_episode_early_warning_and_lead_time_match_hand_computed_example():
     assert result["warning_recall"] == 1.0
     assert result["mean_lead_minutes"] == 60
     assert result["false_alarms_per_link_day"] == 0.0
+
+
+def test_event_unaware_request_suppresses_event_inputs_only():
+    event = EventInfo(name="Exam", type="EXAM", startTime="2025-01-01T10:00:00Z",
+                      durationMinutes=60, expectedIntensity=0.8)
+    enabled = PredictionInput(generatedAt="2025-01-01T09:00:00Z", horizonsMinutes=[15],
+                              congestionThreshold=0.8, links=[], events=[event])
+    disabled = enabled.model_copy(update={"includeEventInputs": False})
+
+    assert len(_events(enabled)) == 1
+    assert _events(disabled) == []

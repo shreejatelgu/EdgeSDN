@@ -51,8 +51,10 @@ export type RecommendationStatus =
 
 export interface Recommendation {
   id: number; createdAt: string; updatedAt: string; status: RecommendationStatus;
-  targetLinkId: string; horizonMinutes: number; predictedUtilization: number; congestionRisk: number;
-  confidence: number; predictionSource: string; predictionRunId: string; factualExplanation: string;
+  targetLinkId: string; horizonMinutes: number; predictedUtilization: number | null;
+  measuredUtilization: number | null; congestionRisk: number | null;
+  confidence: number | null; predictionSource: string; predictionRunId: string; controlMode: string | null;
+  factualExplanation: string;
   predictionFactorsJson: string | null; predictionCounterfactualsJson: string | null;
   baselineKpiJson: string | null; classDemandJson: string | null; weightsJson: string | null;
   selectedCandidateId: number | null; alternativeCandidateId: number | null;
@@ -65,9 +67,9 @@ export interface RecommendationCandidate {
   id: number; recommendationId: number; rankNo: number; actionType: 'REROUTE' | 'RATE_LIMIT';
   trafficClass: string; description: string; pathJson: string | null; baselinePathJson: string | null;
   rateKbps: number | null; flowsJson: string | null; metersJson: string | null; twinKpiJson: string | null;
-  rawImprovement: number; kpiImprovement: number; risk: number; confidence: number; score: number;
+  rawImprovement: number; kpiImprovement: number; risk: number; confidence: number | null; score: number;
   improvementBreakdownJson: string | null; riskBreakdownJson: string | null;
-  status: 'SELECTABLE' | 'NO_GAIN' | 'SIMULATION_FAILED'; note: string | null;
+  status: 'SELECTABLE' | 'NO_GAIN' | 'SIMULATION_FAILED'; simulated: boolean; note: string | null;
 }
 export interface RecommendationView { recommendation: Recommendation; candidates: RecommendationCandidate[]; }
 

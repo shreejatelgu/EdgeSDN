@@ -38,7 +38,10 @@ import { StatusBadgeComponent } from '../shared/status-badge.component';
             <td><a [routerLink]="['/recommendations', r.id]">#{{ r.id }}</a></td>
             <td>{{ r.createdAt | date:'dd MMM HH:mm:ss' }}</td>
             <td>{{ r.targetLinkId }}</td>
-            <td>{{ r.predictedUtilization | pct }} in {{ r.horizonMinutes }} min</td>
+            <td>
+              @if (r.measuredUtilization !== null) { {{ r.measuredUtilization | pct }} measured }
+              @else { {{ r.predictedUtilization | pct }} in {{ r.horizonMinutes }} min }
+            </td>
             <td class="small">{{ r.predictionSource }}</td>
             <td><app-status [value]="r.status" /></td>
             <td class="small">{{ r.decidedBy || '—' }}</td>

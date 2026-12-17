@@ -82,6 +82,8 @@ def _minutes(x: datetime) -> int:
 
 
 def _events(inp: PredictionInput) -> List[Event]:
+    if not inp.includeEventInputs:
+        return []
     out = []
     for e in inp.events:
         s = _minutes(e.startTime)

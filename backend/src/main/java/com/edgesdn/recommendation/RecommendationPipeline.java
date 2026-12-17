@@ -6,6 +6,8 @@ import com.edgesdn.agent.AgentModels.TwinResult;
 import com.edgesdn.audit.AuditService;
 import com.edgesdn.audit.AuditType;
 import com.edgesdn.common.JsonCodec;
+import com.edgesdn.config.ExperimentControlMode;
+import com.edgesdn.config.ExperimentControlModeService;
 import com.edgesdn.enforcement.Enforcement;
 import com.edgesdn.enforcement.EnforcementRepository;
 import com.edgesdn.enforcement.EnforcementStatus;
@@ -118,6 +120,7 @@ public class RecommendationPipeline {
         PolicyConfig p = policies.get();
         TopologyIndex t = topology.require();
         LinkInfo target = t.link(r.getTargetLinkId());
+        boolean twinGate = !ExperimentControlMode.EDGE_NO_TWIN_GATE.name().equals(r.getControlMode());
 
         // ---- current network state: active actions and the resulting class paths
         List<Enforcement> active = enforcements.findByStatusIn(EnforcementStatus.ACTIVE);
@@ -152,21 +155,32 @@ public class RecommendationPipeline {
 
         List<CandidateAction> actions = generator.generate(recId, t, target, classPaths, classesWithAction, demand, p);
         if (actions.isEmpty()) {
-            finishNoAction(r, List.of(), p);
+            if (twinGate) {
+                finishNoAction(r, List.of(), p);
+            } else {
+                finishNoTwinAction(r);
+            }
             return;
         }
 
         // ---- digital twin: baseline (current rules) + every candidate under identical predicted traffic
         List<TrafficFlow> flows = traffic.flows(t, demand);
         List<ProbePair> probes = traffic.probes(t);
-        TwinResult baseRes = twin.simulate(t, activeFlows, activeMeters, List.of(), List.of(), flows, probes,
-                workloadProtocol, parallelStreams, windowSize);
-        KpiSummary baseKpi = kpi.summarize(baseRes, target.id(), Set.of());
-        r.setBaselineKpiJson(JsonCodec.truncate(json.write(baseKpi), 20000));
-        r = recs.save(r);
-        audit.record(AuditType.TWIN_SIMULATED, "SYSTEM:twin", recId, null,
-                String.format("Twin baseline: %s at %.0f%%, busiest link %.0f%%", target.id(),
-                        pctOrZero(baseKpi.targetLinkUtil()), baseKpi.maxLinkUtil() * 100), baseKpi);
+        TwinResult baseRes = null;
+        KpiSummary baseKpi = null;
+        if (twinGate) {
+            baseRes = twin.simulate(t, activeFlows, activeMeters, List.of(), List.of(), flows, probes,
+                    workloadProtocol, parallelStreams, windowSize);
+            baseKpi = kpi.summarize(baseRes, target.id(), Set.of());
+            r.setBaselineKpiJson(JsonCodec.truncate(json.write(baseKpi), 20000));
+            r = recs.save(r);
+            audit.record(AuditType.TWIN_SIMULATED, "SYSTEM:twin", recId, null,
+                    String.format("Twin baseline: %s at %.0f%%, busiest link %.0f%%", target.id(),
+                            pctOrZero(baseKpi.targetLinkUtil()), baseKpi.maxLinkUtil() * 100), baseKpi);
+        } else {
+            r.setBaselineKpiJson(null);
+            recs.save(r);
+        }
 
         List<Scored> scored = new ArrayList<>();
         for (CandidateAction a : actions) {
@@ -182,6 +196,23 @@ public class RecommendationPipeline {
             c.setMetersJson(json.write(a.meters()));
             c.setConfidence(f.confidence());
             Scored s;
+            if (!twinGate) {
+                double heuristicScore = a.type() == ActionType.REROUTE ? 1.0 : 0.0;
+                c.setSimulated(false);
+                c.setNote("UNSIMULATED: static heuristic ranks REROUTE first, then class demand descending, then class ID.");
+                c.setRawImprovement(0);
+                c.setKpiImprovement(0);
+                c.setRisk(0);
+                c.setScore(heuristicScore);
+                c.setStatus(CandidateStatus.SELECTABLE);
+                ScoreResult staticScore = new ScoreResult(0, 0, 0, f.confidence(), heuristicScore,
+                        Map.of(), Map.of());
+                s = new Scored(c, a, null, null, staticScore);
+                c = cands.save(c);
+                s = new Scored(c, s.action(), null, null, staticScore);
+                scored.add(s);
+                continue;
+            }
             try {
                 TwinResult res = twin.simulate(t, activeFlows, activeMeters, a.flows(), a.meters(), flows, probes,
                         workloadProtocol, parallelStreams, windowSize);
@@ -217,10 +248,14 @@ public class RecommendationPipeline {
         }
 
         // ---- rank: selectable first by score (tie: lower risk), then the rest by score
-        Comparator<Scored> byScore = Comparator
-                .comparingInt((Scored s) -> s.entity().getStatus() == CandidateStatus.SELECTABLE ? 0 : 1)
+        Comparator<Scored> byScore = twinGate
+                ? Comparator.comparingInt((Scored s) -> s.entity().getStatus() == CandidateStatus.SELECTABLE ? 0 : 1)
                 .thenComparing(Comparator.comparingDouble((Scored s) -> s.entity().getScore()).reversed())
-                .thenComparingDouble(s -> s.entity().getRisk());
+                .thenComparingDouble(s -> s.entity().getRisk())
+                : Comparator.comparingInt((Scored s) -> s.action().type() == ActionType.REROUTE ? 0 : 1)
+                .thenComparing(Comparator.comparingDouble(
+                        (Scored s) -> demand.getOrDefault(s.action().trafficClass().id(), 0.0)).reversed())
+                .thenComparing(s -> s.action().trafficClass().id());
         scored.sort(byScore);
         for (int i = 0; i < scored.size(); i++) {
             RecommendationCandidate c = scored.get(i).entity();
@@ -238,9 +273,17 @@ public class RecommendationPipeline {
         r = recs.findById(recId).orElseThrow();
         r.setSelectedCandidateId(selected.entity().getId());
         r.setAlternativeCandidateId(alternative == null ? null : alternative.entity().getId());
-        r.setWhySelected(JsonCodec.truncate(explanations.whySelected(selected, p), 4000));
-        r.setWhyNotAlternative(JsonCodec.truncate(explanations.whyNotAlternative(selected, alternative, p), 4000));
-        r.setCounterfactual(JsonCodec.truncate(explanations.counterfactual(selected, alternative, p), 4000));
+        if (selected.entity().isSimulated()) {
+            r.setWhySelected(JsonCodec.truncate(explanations.whySelected(selected, p), 4000));
+            r.setWhyNotAlternative(JsonCodec.truncate(explanations.whyNotAlternative(selected, alternative, p), 4000));
+            r.setCounterfactual(JsonCodec.truncate(explanations.counterfactual(selected, alternative, p), 4000));
+        } else {
+            r.setWhySelected("Selected by EDGE_NO_TWIN_GATE static heuristic: REROUTE before RATE_LIMIT, "
+                    + "then class demand descending and traffic-class ID ascending. "
+                    + "The candidate was not simulated in the digital twin.");
+            r.setWhyNotAlternative("Candidates were ranked by action type, measured class demand, then traffic-class ID.");
+            r.setCounterfactual("Not computed: candidates were not simulated in the digital twin.");
+        }
         r.setHumanImpact(JsonCodec.truncate(impact.translate(t, f, selected, classPaths), 4000));
         r.setApprovalMode(p.getApprovalMode().name());
         r.setStatus(RecommendationStatus.PENDING_APPROVAL);
@@ -252,7 +295,87 @@ public class RecommendationPipeline {
                         selected.entity().getScore()),
                 Map.of("whySelected", r.getWhySelected(), "whyNotAlternative", r.getWhyNotAlternative()));
 
-        approval.tryAutoApprove(recId, selected.entity(), p);
+        if (!ExperimentControlMode.EDGE_MANUAL.name().equals(r.getControlMode())
+                && !ExperimentControlMode.EDGE_NO_TWIN_GATE.name().equals(r.getControlMode())) {
+            approval.tryAutoApprove(recId, selected.entity(), p);
+        }
+    }
+
+    public void runReactiveThreshold(ExperimentControlModeService.Session session, LinkInfo target,
+                                     double observedUtilization) {
+        TopologyIndex t = topology.require();
+        Recommendation r = new Recommendation();
+        Instant now = Instant.now();
+        r.setCreatedAt(now);
+        r.setUpdatedAt(now);
+        r.setStatus(RecommendationStatus.SIMULATING);
+        r.setTargetLinkId(target.id());
+        r.setMeasuredUtilization(observedUtilization);
+        r.setPredictedUtilization(null);
+        r.setCongestionRisk(null);
+        r.setConfidence(null);
+        r.setPredictionSource("REACTIVE_THRESHOLD");
+        r.setControlMode(ExperimentControlMode.REACTIVE_THRESHOLD.name());
+        r.setWorkloadProtocol("UDP");
+        r.setApprovalMode("MANUAL");
+        r = recs.save(r);
+
+        List<Enforcement> active = enforcements.findByStatusIn(EnforcementStatus.ACTIVE);
+        Set<String> classesWithAction = new HashSet<>();
+        Map<String, List<String>> classPaths = new LinkedHashMap<>();
+        for (TrafficClass trafficClass : t.trafficClasses()) {
+            classPaths.put(trafficClass.id(), t.baselinePath(trafficClass));
+        }
+        for (Enforcement enforcement : active) {
+            classesWithAction.add(enforcement.getTrafficClass());
+            if (enforcement.getActionType() == ActionType.REROUTE) {
+                List<String> path = json.readList(enforcement.getPathJson(), JsonCodec.STRING_LIST);
+                if (!path.isEmpty()) {
+                    classPaths.put(enforcement.getTrafficClass(), path);
+                }
+            }
+        }
+        Map<String, Double> demand = telemetry.latestGroupDemandMbps();
+        List<CandidateAction> actions = generator.generate(r.getId(), t, target, classPaths, classesWithAction,
+                demand, policies.get());
+        CandidateAction reroute = actions.stream().filter(a -> a.type() == ActionType.REROUTE).findFirst().orElse(null);
+        if (reroute == null || enforcements.existsByStatusIn(EnforcementStatus.IN_PROGRESS)) {
+            finishNoAction(r, List.of(), policies.get());
+            audit.record(AuditType.RECOMMENDATION_NO_ACTION, "SYSTEM:reactive-threshold", r.getId(), null,
+                    "REACTIVE_THRESHOLD: no first reroute was safely available", null);
+            return;
+        }
+
+        RecommendationCandidate candidate = new RecommendationCandidate();
+        candidate.setRecommendationId(r.getId());
+        candidate.setActionType(reroute.type());
+        candidate.setTrafficClass(reroute.trafficClass().id());
+        candidate.setDescription(JsonCodec.truncate(reroute.description(), 500));
+        candidate.setPathJson(json.write(reroute.path()));
+        candidate.setBaselinePathJson(json.write(reroute.baselinePath()));
+        candidate.setFlowsJson(json.write(reroute.flows()));
+        candidate.setMetersJson(json.write(reroute.meters()));
+        candidate.setConfidence(null);
+        candidate.setScore(0);
+        candidate.setSimulated(false);
+        candidate.setStatus(CandidateStatus.SELECTABLE);
+        candidate.setNote("UNSIMULATED: first REROUTE candidate selected by reactive threshold mode.");
+        candidate = cands.save(candidate);
+
+        r.setSelectedCandidateId(candidate.getId());
+        r.setWhySelected("REACTIVE_THRESHOLD: measured utilization exceeded the configured threshold for "
+                + session.consecutiveSamples() + " consecutive samples; the first generated REROUTE candidate "
+                + "was applied without forecasting or twin validation.");
+        r.setStatus(RecommendationStatus.PENDING_APPROVAL);
+        r.setExpiresAt(now.plus(Duration.ofMinutes(policies.get().getRecommendationTtlMinutes())));
+        r.setUpdatedAt(Instant.now());
+        recs.save(r);
+        audit.record(AuditType.RECOMMENDATION_READY, "SYSTEM:reactive-threshold", r.getId(), null,
+                "REACTIVE_THRESHOLD applied first generated REROUTE without forecast or twin simulation",
+                Map.of("mode", session.controlMode().name(), "theta", session.theta(),
+                        "consecutiveSamples", session.consecutiveSamples(), "observedUtilization", observedUtilization));
+        approval.approve(r.getId(), candidate.getId(), "SYSTEM:reactive-threshold",
+                "REACTIVE_THRESHOLD experiment mode", false);
     }
 
     private void finishNoAction(Recommendation r, List<Scored> scored, PolicyConfig p) {
@@ -262,6 +385,16 @@ public class RecommendationPipeline {
         fresh.setUpdatedAt(Instant.now());
         recs.save(fresh);
         audit.record(AuditType.RECOMMENDATION_NO_ACTION, "SYSTEM", r.getId(), null, fresh.getWhySelected(), null);
+    }
+
+    private void finishNoTwinAction(Recommendation r) {
+        Recommendation fresh = recs.findById(r.getId()).orElse(r);
+        fresh.setStatus(RecommendationStatus.NO_ACTION_RECOMMENDED);
+        fresh.setWhySelected("EDGE_NO_TWIN_GATE: no eligible candidate was generated; no twin simulation was run.");
+        fresh.setUpdatedAt(Instant.now());
+        recs.save(fresh);
+        audit.record(AuditType.RECOMMENDATION_NO_ACTION, "SYSTEM:experiment", r.getId(), null,
+                fresh.getWhySelected(), Map.of("mode", ExperimentControlMode.EDGE_NO_TWIN_GATE.name()));
     }
 
     private static double pctOrZero(Double v) {

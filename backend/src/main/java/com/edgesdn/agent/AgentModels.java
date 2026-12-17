@@ -49,7 +49,11 @@ public final class AgentModels {
         }
     }
 
-    public record ProbeResult(String tag, String src, String dst, Double avgRttMs, Double lossPct) {
+    public record ProbeResult(String tag, String src, String dst, Double avgRttMs, Double lossPct,
+                              List<Double> rttSamplesMs) {
+        public ProbeResult(String tag, String src, String dst, Double avgRttMs, Double lossPct) {
+            this(tag, src, dst, avgRttMs, lossPct, List.of());
+        }
     }
 
     public record TwinResult(Map<String, Double> linkUtilization, double maxLinkUtilization,

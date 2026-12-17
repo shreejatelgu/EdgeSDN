@@ -5,6 +5,8 @@ import com.edgesdn.audit.AuditType;
 import com.edgesdn.common.Exceptions.ExternalServiceException;
 import com.edgesdn.common.JsonCodec;
 import com.edgesdn.config.EdgeProperties;
+import com.edgesdn.config.ExperimentControlMode;
+import com.edgesdn.config.ExperimentControlModeService;
 import com.edgesdn.event.EventService;
 import com.edgesdn.event.InstitutionalEvent;
 import com.edgesdn.policy.PolicyConfig;
@@ -55,6 +57,7 @@ public class PredictionService {
     private final AuditService audit;
     private final ApplicationEventPublisher publisher;
     private final EdgeProperties props;
+    private final ExperimentControlModeService controlModes;
     private final JsonCodec json;
 
     private volatile ForecastRun latest;
@@ -63,7 +66,8 @@ public class PredictionService {
     public PredictionService(TopologyService topology, TelemetrySampleRepository telemetryRepo, EventService events,
                              PredictionProviderRegistry registry, ScenarioService scenarios,
                              PredictionRecordRepository records, PolicyService policies, AuditService audit,
-                             ApplicationEventPublisher publisher, EdgeProperties props, JsonCodec json) {
+                             ApplicationEventPublisher publisher, EdgeProperties props,
+                             ExperimentControlModeService controlModes, JsonCodec json) {
         this.topology = topology;
         this.telemetryRepo = telemetryRepo;
         this.events = events;
@@ -74,6 +78,7 @@ public class PredictionService {
         this.audit = audit;
         this.publisher = publisher;
         this.props = props;
+        this.controlModes = controlModes;
         this.json = json;
     }
 
@@ -215,7 +220,11 @@ public class PredictionService {
             ev.add(new EventInfo(e.getId(), e.getName(), e.getType().name(), e.getStartTime(), e.getDurationMinutes(),
                     e.getExpectedIntensity(), e.affectedGroupList()));
         }
-        return new PredictionInput(now, List.copyOf(horizons), policy.getCongestionUtilThreshold(), links, ev);
+        boolean includeEventInputs = controlModes.current()
+                .map(session -> session.controlMode() != ExperimentControlMode.EDGE_EVENT_UNAWARE)
+                .orElse(true);
+        return new PredictionInput(now, List.copyOf(horizons), policy.getCongestionUtilThreshold(), links, ev,
+                includeEventInputs);
     }
 
     /** Drops forecasts for unknown links and clamps values, so a faulty provider cannot inject garbage. */

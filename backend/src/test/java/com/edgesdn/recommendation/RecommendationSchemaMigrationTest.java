@@ -28,11 +28,23 @@ class RecommendationSchemaMigrationTest {
                     CREATE TABLE recommendation (
                         id BIGINT PRIMARY KEY,
                         status VARCHAR(30) NOT NULL,
-                        workload_protocol VARCHAR(8)
+                workload_protocol VARCHAR(8),
+                predicted_utilization DOUBLE PRECISION NOT NULL,
+                congestion_risk DOUBLE PRECISION NOT NULL,
+                confidence DOUBLE PRECISION NOT NULL
                     )
                     """);
-            statement.execute("INSERT INTO recommendation (id, status, workload_protocol) "
-                    + "VALUES (7, 'REVERTED', 'TCP')");
+            statement.execute("""
+                    CREATE TABLE recommendation_candidate (
+                        id BIGINT PRIMARY KEY,
+                recommendation_id BIGINT NOT NULL,
+                confidence DOUBLE PRECISION NOT NULL
+                    )
+                    """);
+            statement.execute("INSERT INTO recommendation (id, status, workload_protocol, predicted_utilization, "
+            + "congestion_risk, confidence) VALUES (7, 'REVERTED', 'TCP', 0.8, 0.7, 0.9)");
+            statement.execute("INSERT INTO recommendation_candidate (id, recommendation_id, confidence) "
+            + "VALUES (9, 7, 0.9)");
         }
 
         Flyway flyway = Flyway.configure()
@@ -68,14 +80,37 @@ class RecommendationSchemaMigrationTest {
             assertEquals(DatabaseMetaData.columnNoNulls, column.getInt("NULLABLE"));
             assertEquals("0", column.getString("COLUMN_DEF"));
         }
-        assertColumn(url, "workload_parallel_streams", "INTEGER", DatabaseMetaData.columnNullable, 0);
-        assertColumn(url, "workload_window_size", "CHARACTER VARYING", DatabaseMetaData.columnNullable, 8);
+        assertColumn(url, "recommendation", "workload_parallel_streams", "INTEGER",
+                DatabaseMetaData.columnNullable, 0);
+        assertColumn(url, "recommendation", "workload_window_size", "CHARACTER VARYING",
+                DatabaseMetaData.columnNullable, 8);
+        assertColumn(url, "recommendation", "control_mode", "CHARACTER VARYING",
+                DatabaseMetaData.columnNullable, 40);
+        assertColumn(url, "recommendation", "measured_utilization", "DOUBLE PRECISION",
+                DatabaseMetaData.columnNullable, 0);
+        assertColumn(url, "recommendation", "predicted_utilization", "DOUBLE PRECISION",
+                DatabaseMetaData.columnNullable, 0);
+        assertColumn(url, "recommendation", "congestion_risk", "DOUBLE PRECISION",
+                DatabaseMetaData.columnNullable, 0);
+        assertColumn(url, "recommendation", "confidence", "DOUBLE PRECISION",
+                DatabaseMetaData.columnNullable, 0);
+        assertColumn(url, "recommendation_candidate", "simulated", "BOOLEAN",
+                DatabaseMetaData.columnNoNulls, 1);
+        assertColumn(url, "recommendation_candidate", "confidence", "DOUBLE PRECISION",
+                DatabaseMetaData.columnNullable, 0);
+        try (Connection connection = DriverManager.getConnection(url, "sa", "");
+             Statement statement = connection.createStatement();
+             ResultSet candidate = statement.executeQuery("SELECT simulated FROM recommendation_candidate WHERE id = 9")) {
+            assertTrue(candidate.next());
+            assertTrue(candidate.getBoolean("simulated"));
+            assertFalse(candidate.next());
+        }
     }
 
-    private void assertColumn(String url, String name, String expectedType, int expectedNullability,
+    private void assertColumn(String url, String table, String name, String expectedType, int expectedNullability,
                               int expectedSize) throws Exception {
         try (Connection connection = DriverManager.getConnection(url, "sa", "");
-             ResultSet column = connection.getMetaData().getColumns(null, "public", "recommendation", name)) {
+             ResultSet column = connection.getMetaData().getColumns(null, "public", table, name)) {
             assertTrue(column.next());
             assertEquals(expectedType, column.getString("TYPE_NAME"));
             assertEquals(expectedNullability, column.getInt("NULLABLE"));

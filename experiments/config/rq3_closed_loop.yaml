@@ -2,8 +2,30 @@ experiment: rq3_closed_loop
 status: not_run
 source: simulation
 seeds: [7, 17, 27, 37, 47]
-conditions: [no_action, fixed_policy, edge_sdn_closed_loop]
-sample_size: null # power from pilot episode-level variance, target power 0.80
-metrics: [congestion_minutes, packet_loss, median_latency_ms, p95_latency_ms, throughput_mbps, recovery_seconds, action_count]
-design: {paired_offered_load_traces: true, randomized_condition_order: true, reset_between_episodes: true}
-analysis: {three_condition_test: friedman, pairwise_test: paired_wilcoxon, correction: holm, effect_sizes: [kendalls_w, cohen_dz, rank_biserial]}
+conditions:
+  - NO_ACTION
+  - REACTIVE_THRESHOLD
+  - EDGE_NO_TWIN_GATE
+  - EDGE_EVENT_UNAWARE
+  - EDGE_MANUAL
+  - EDGE_AUTO
+pilot_valid_repetitions_per_condition: 5
+confirmatory_valid_repetitions_per_scenario_condition: 30
+max_attempts_per_scenario_condition: 60
+metrics: [congestion_minutes, time_to_mitigate_seconds, recovery_seconds, mean_loss_pct, p95_latency_ms, throughput_mbps, action_count]
+pairing: [scenario, repetition_index, seed]
+sample_interval_seconds: 1
+theta: 0.80
+consecutive_threshold_samples: 5
+design:
+  paired_offered_load_traces: true
+  randomized_condition_order: true
+  reset_between_episodes: true
+  cooldown_seconds: 30
+analysis:
+  primary_test: friedman
+  related_conditions: 6
+  pairwise_test: paired_wilcoxon
+  correction: holm
+  effect_sizes: [kendalls_w, cohen_dz, rank_biserial]
+  grouping_keys: [scenario, repetition_index, seed]

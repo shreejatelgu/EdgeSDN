@@ -5,6 +5,8 @@ import com.edgesdn.audit.AuditType;
 import com.edgesdn.common.Exceptions.ConflictException;
 import com.edgesdn.common.Exceptions.NotFoundException;
 import com.edgesdn.common.JsonCodec;
+import com.edgesdn.config.ExperimentControlMode;
+import com.edgesdn.config.ExperimentControlModeService;
 import com.edgesdn.enforcement.EnforcementRepository;
 import com.edgesdn.enforcement.EnforcementStatus;
 import com.edgesdn.policy.PolicyConfig;
@@ -41,11 +43,12 @@ public class RecommendationService {
     private final PolicyService policies;
     private final AuditService audit;
     private final JsonCodec json;
+    private final ExperimentControlModeService controlModes;
 
     public RecommendationService(RecommendationRepository recs, RecommendationCandidateRepository cands,
                                  EnforcementRepository enforcements, RecommendationPipeline pipeline,
                                  ExplanationService explanations, PolicyService policies, AuditService audit,
-                                 JsonCodec json) {
+                                 JsonCodec json, ExperimentControlModeService controlModes) {
         this.recs = recs;
         this.cands = cands;
         this.enforcements = enforcements;
@@ -54,6 +57,7 @@ public class RecommendationService {
         this.policies = policies;
         this.audit = audit;
         this.json = json;
+        this.controlModes = controlModes;
     }
 
     /** Pipelines interrupted by a restart cannot resume: mark them FAILED. */
@@ -69,6 +73,11 @@ public class RecommendationService {
 
     @EventListener
     public void onForecast(ForecastCompletedEvent event) {
+        ExperimentControlMode mode = controlModes.current()
+                .map(ExperimentControlModeService.Session::controlMode).orElse(null);
+        if (mode == ExperimentControlMode.NO_ACTION || mode == ExperimentControlMode.REACTIVE_THRESHOLD) {
+            return;
+        }
         PolicyConfig p = policies.get();
         Optional<LinkForecast> worst = event.run().forecasts().stream()
                 .filter(f -> PredictionService.isCongested(f, p))
@@ -100,6 +109,7 @@ public class RecommendationService {
             r.setConfidence(f.confidence());
             r.setPredictionSource(JsonCodec.truncate(f.source(), 80));
             r.setPredictionRunId(event.run().runId());
+            r.setControlMode(mode == null ? null : mode.name());
             r.setWorkloadProtocol(event.workloadProtocol());
             r.setWorkloadParallelStreams(event.parallelStreams());
             r.setWorkloadWindowSize(event.windowSize());
@@ -109,9 +119,11 @@ public class RecommendationService {
             r.setApprovalMode(p.getApprovalMode().name());
             r = recs.save(r);
         }
+        String decisionPath = mode == ExperimentControlMode.EDGE_NO_TWIN_GATE
+                ? "ranking candidates without twin simulation" : "simulating candidates in the twin";
         audit.record(AuditType.RECOMMENDATION_CREATED, "SYSTEM", r.getId(), null,
-                String.format("Action required: %s predicted at %.0f%% in %d min; simulating candidates in the twin",
-                        f.linkId(), f.predictedUtilization() * 100, f.horizonMinutes()), null);
+                String.format("Action required: %s predicted at %.0f%% in %d min; %s",
+                        f.linkId(), f.predictedUtilization() * 100, f.horizonMinutes(), decisionPath), null);
         log.info("Recommendation {} created for link {}", r.getId(), f.linkId());
         pipeline.run(r.getId(), f, event.workloadProtocol(), event.parallelStreams(), event.windowSize(),
                 event.experimentDemands());

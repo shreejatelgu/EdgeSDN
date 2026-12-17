@@ -3,6 +3,7 @@ package com.edgesdn.telemetry;
 import com.edgesdn.agent.AgentClient;
 import com.edgesdn.agent.AgentModels.PortCounters;
 import com.edgesdn.config.EdgeProperties;
+import com.edgesdn.config.ExperimentControlModeService;
 import com.edgesdn.sdn.SdnControllerClient;
 import com.edgesdn.topology.TopologyIndex;
 import com.edgesdn.topology.TopologyModels.HostGroup;
@@ -46,6 +47,7 @@ public class TelemetryService {
     private final AgentClient agent;
     private final TelemetrySampleRepository repo;
     private final EdgeProperties props;
+    private final ExperimentControlModeService controlModes;
 
     private Map<String, Map<Integer, PortCounters>> prevCounters;
     private Instant prevAt;
@@ -55,16 +57,18 @@ public class TelemetryService {
     private volatile String lastError = "no poll yet";
 
     public TelemetryService(TopologyService topology, SdnControllerClient controller, AgentClient agent,
-                            TelemetrySampleRepository repo, EdgeProperties props) {
+                            TelemetrySampleRepository repo, EdgeProperties props,
+                            ExperimentControlModeService controlModes) {
         this.topology = topology;
         this.controller = controller;
         this.agent = agent;
         this.repo = repo;
         this.props = props;
+        this.controlModes = controlModes;
     }
 
     @Scheduled(fixedDelayString = "${edge.telemetry.poll-interval-ms:10000}", initialDelay = 5000)
-    public void poll() {
+    public synchronized void poll() {
         Optional<TopologyIndex> opt = topology.current();
         if (opt.isEmpty()) {
             lastError = "topology not loaded";
@@ -91,6 +95,13 @@ public class TelemetryService {
         prevCounters = counters;
         prevAt = now;
         lastError = null;
+    }
+
+    @Scheduled(fixedDelay = 1000, initialDelay = 5000)
+    public void pollForReactiveExperiment() {
+        if (controlModes.current().isPresent()) {
+            poll();
+        }
     }
 
     private void compute(TopologyIndex t, Map<String, Map<Integer, PortCounters>> cur, double dt, Instant now) {

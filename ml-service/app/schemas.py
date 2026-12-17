@@ -33,6 +33,7 @@ class PredictionInput(BaseModel):
     congestionThreshold: float
     links: List[LinkHistory]
     events: List[EventInfo] = []
+    includeEventInputs: bool = True
 
 
 class Factor(BaseModel):
