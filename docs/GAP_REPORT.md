@@ -1,0 +1,22 @@
+# Phase 0-8 Gap Report
+
+This audit uses the complete `docs/TASK_SPEC.md` as the acceptance specification.
+`.github/copilot-instructions.md` is not present in the checkout, so repository-specific
+instruction conventions cannot be audited from that file.
+
+The public [README](../README.md) explicitly says the ML model is a placeholder and
+the rule-based forecaster is used instead of a trained model. `SETUP_GUIDE.md` is absent
+despite the README link. The ML scripts do exist and are **not recreated**:
+`ml-service/app/train.py`, `ml-service/app/features.py`, and `ml-service/eval_horizons.py`.
+
+| Phase | Already exists | Missing |
+|---|---|---|
+| 0 - Forecaster audit/fix | `docs/forecast_audit.md`; `ml-service/app/train.py`; `ml-service/app/features.py`; `ml-service/app/model.py`; `ml-service/eval_horizons.py`; chronological split and seed support; persistence, event filters and quantile code. | A complete spec-aligned audit report covering every requested bug check and a zero-weight persistence-exact unit test. A documented five-seed outcome and failure/aborted provenance are needed where run. |
+| 1 - RQ1 evaluation | `ml-service/eval_forecast.py`; `ml-service/train_all.ps1`; `ml-service/train_all.sh`; RQ1 config and scheduled-event ablations; five-seed seed/config support. | Complete verified five-seed raw outputs and summary `results/summary/rq1_forecast.csv`; interval quality and every requested per-window diagnostic/PNG where not already present. |
+| 2 - RQ2 twin fidelity | [LiveKpiSample.java](../backend/src/main/java/com/edgesdn/enforcement/LiveKpiSample.java), [LiveKpiCollector.java](../backend/src/main/java/com/edgesdn/enforcement/LiveKpiCollector.java), repository and 15-second series export support; twin-vs-live CSV endpoint; TCP traffic support and parser tests in `twin-agent/`; RQ2 runner and grid config; replay migration. | The spec's complete live KPI table/API evidence, raw 30-repetition grid, and ranking runner results need validation. Existing RQ2 raw/preflight directories are present, but measured live repetitions and final summary evidence are not yet established as complete. |
+| 3 - RQ3 closed-loop comparison | RQ3 config in `experiments/config/rq3_closed_loop.yaml`; existing forecast, twin, recommendation, approval, monitoring and rollback pipeline; scenario/closed-loop fixtures under `tests/fixtures/closed-loop.ts`. | Backend `controlMode` enum and all six modes; reactive threshold implementation; no-twin-gate heuristic; event-unaware ML request flag; 1-second recorder; `experiments/scenarios/*.yaml`; n>=30 runner per scenario/mode and `rq3_end_to_end.csv`. |
+| 4 - RQ4 safety and rollback | Experiment guard, ADMIN experiment endpoints, audit event type, RQ4 config and safeguard hypothesis. [ExperimentModeGuard.java](../backend/src/main/java/com/edgesdn/config/ExperimentModeGuard.java) is off by default and writes audit events. | Five-fault experiment service/endpoints; harmful-candidate gate tests; force-apply bypass; residual-rule/rollback measurement; Wilson/CIs and `results/summary/rq4_safety.csv`. |
+| 5 - RQ5 operator study | RQ5 config and existing factual/decision explanation UI components. | Anonymous participant sessions and consent UI, task bank JSON, decision/time/confidence/comprehension/trust logging, CSV export, counterbalancing and analysis tooling. No study should be run or treated as completed. |
+| 6 - Sensitivity and overhead | Sensitivity configuration `experiments/config/sensitivity_overhead.yaml`; [ScoringService.java](../backend/src/main/java/com/edgesdn/recommendation/ScoringService.java) and existing timing/config surfaces. | `experiments/sensitivity.py`; offline theta/weight/selectability replay; Kendall tau and decision flips; structured timing instrumentation and p95/end-to-end overhead report. |
+| 7 - Automated tests and CI | JUnit suites for replay migration and experiment guard; existing pytest tests for stats and twin parsers; Playwright unit/integration/UAT suites. | JUnit coverage for scoring equations, policy boundaries, rollback limits, audit tampering, candidate limits and pipeline interlocks; complete ML/twin pytest coverage; GitHub Actions workflow publishing test counts. |
+| 8 - Reproducibility and paper tables | `experiments/PLAN.md`; timestamped `results/raw` conventions; existing metadata and summary tooling; public README and changelog. | `experiments/README.md`; `experiments/make_paper_tables.py`; explicit missing-data refusal; Zenodo release/archive and final release tag. |
