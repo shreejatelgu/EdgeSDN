@@ -3,6 +3,7 @@ package com.edgesdn.common;
 import com.edgesdn.common.Exceptions.BadRequestException;
 import com.edgesdn.common.Exceptions.ConflictException;
 import com.edgesdn.common.Exceptions.ExternalServiceException;
+import com.edgesdn.common.Exceptions.ForbiddenException;
 import com.edgesdn.common.Exceptions.NotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -35,6 +36,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ApiError> conflict(ConflictException ex, HttpServletRequest req) {
         return build(HttpStatus.CONFLICT, ex.getMessage(), req);
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ApiError> forbidden(ForbiddenException ex, HttpServletRequest req) {
+        return build(HttpStatus.FORBIDDEN, ex.getMessage(), req);
     }
 
     @ExceptionHandler({BadRequestException.class, IllegalArgumentException.class,

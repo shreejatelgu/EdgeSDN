@@ -27,6 +27,13 @@ public final class Exceptions {
         }
     }
 
+    /** 403 - the caller or experiment configuration is not authorized for this operation. */
+    public static class ForbiddenException extends RuntimeException {
+        public ForbiddenException(String message) {
+            super(message);
+        }
+    }
+
     /** 502 - the twin-agent, OpenDaylight or the ML service failed or is unreachable. */
     public static class ExternalServiceException extends RuntimeException {
         public ExternalServiceException(String message) {
