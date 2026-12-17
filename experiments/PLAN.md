@@ -196,3 +196,61 @@ The grid has no results until run in an authorized isolated Mininet/OVS
 environment. Never generate estimates or simulated substitutes for missing
 cells. Record failed/aborted attempts and system metadata in each unique
 timestamped raw directory; write summaries only from collected observations.
+
+## Statistical resolution and pilot/full-run protocol
+
+### Pairing and confidence intervals
+
+- Wilcoxon signed-rank pairing is exactly **`(scenario, repetition_index, seed)`**. Do not pair by wall-clock time or pool neighboring windows as independent observations.
+- The seed-level 95% intervals use Student's t with **4 degrees of freedom** for five seeds (`n=5`). These intervals are based on only five observations and will be wide; report them rather than interpreting their apparent precision as high power.
+- Mean, standard deviation and t intervals are seed-level aggregates. Each model/condition retains every seed as a row.
+
+### RQ3 six-mode analysis
+
+The six conditions are `NO_ACTION`, `REACTIVE_THRESHOLD`, `EDGE_NO_TWIN_GATE`,
+`EDGE_EVENT_UNAWARE`, `EDGE_MANUAL`, and `EDGE_AUTO`, as defined in
+`docs/TASK_SPEC.md`. Each mode is randomized within the same
+`(scenario, repetition_index, seed)` episode block. `REACTIVE_THRESHOLD`
+applies the first eligible reroute after measured target-link utilization is
+above theta for the configured consecutive 1-second samples; it does not
+forecast or call the twin. `EDGE_NO_TWIN_GATE` ranks reroute before rate-limit,
+then descending measured class demand, then ascending traffic-class ID; it
+does not call the twin and marks candidates unsimulated. `EDGE_EVENT_UNAWARE`
+sets the provider request's event-input flag false while retaining the same
+telemetry and event records. `EDGE_MANUAL` leaves the selected, twin-validated
+candidate pending approval. `EDGE_AUTO` uses the existing low-risk automatic
+approval safeguards. `NO_ACTION` records the workload and metrics without
+starting a recommendation or applying a change.
+
+For each metric, compare the six modes on complete episode blocks with a
+general k-condition Friedman test (k=6). If the overall test is significant,
+run all 15 paired Wilcoxon signed-rank comparisons with Holm correction across
+the family. Report effect sizes, `n`, missing/invalid blocks, adjusted p-values,
+and confidence intervals using `experiments/lib/stats.py`. The confirmatory
+target is 30 complete blocks per scenario; a separate 3-5-block pilot is
+feasibility-only and excluded from confirmatory analysis. No pilot or live
+network run is started unless the VM testbed is available and the config is
+registered.
+
+### Pilot, full-run and wall-clock budgets
+
+- Start with a pilot of **n=3-5** repetitions per measured RQ condition, not n=30. Record variance and feasibility; pilot observations are excluded from confirmatory inference.
+- Confirmatory network/safeguard runs use **n=30** valid repetitions where the registered protocol calls for n=30. RQ2 and RQ3 counts are repetition-level observations, never 15-second samples or adjacent windows.
+- A wall-clock budget is an estimate of setup plus one repetition, multiplied by the planned repetition count, and must include required cooldown/cleanup. Runners must retain actual wall time and mark incomplete attempts.
+
+| RQ | Hypothesis | Metrics | Sample size | Analysis method | Wall-clock budget |
+|---|---|---|---|---|---|
+| RQ1 | Event-aware features improve forecast accuracy and event-window warning behavior versus persistence and event-suppressed baselines. | MAE, RMSE, pinball coverage/width where applicable, threshold precision/recall/F1, false alarms/link-day, lead time. | Five fixed seeds; each seed's complete registered test window set. | Window-first pairing then paired Wilcoxon vs persistence/Holms across horizons; seed t-CI (4 dof); Spearman only for prespecified association. | Roughly 20-40 min/run x 5 seeds per complete condition set, plus 2-4 h for full comparison/reporting. |
+| RQ2 | Twin-predicted KPI changes are closer to live changes than an independently wrong or persistence/null prediction. | Repetition-level utilization MAE/RMSE/bias, latency and loss MAE/RMSE/bias. | Pilot n=3-5; full UDP/REROUTE n=10-15 after pilot, and grid n=30 valid/cell. | Paired twin-live differences by repetition; five-seed/repetition t-CI (4 dof only for seed studies, otherwise t-CI over repetition n); Holm for planned pairwise/KPI families; Spearman for candidate ranking. | 10-20 min/repetition x n=5 pilot, 5-15 min/repetition x n=30/cell for grid after infrastructure warm-up. |
+| RQ3 | Closed-loop gating plus rollback reduce congestion, loss and recovery time versus no-action/fixed-policy controls. | Congestion minutes/episode, loss, median/tail latency, throughput, action count, recovery time. | Pilot n=3-5 episodes/mode; confirmatory n=30 valid episodes/mode. | General Friedman across six modes plus 15 paired Wilcoxon post-hoc comparisons with Holm; paired effect sizes; t-CI only for five-seed summaries or if a registered seed/repetition design specifies n. | 10-20 min/episode x 6 modes x 30 = 30-60 h worst-case wall time, plus n=3-5 pilot/mode. |
+| RQ4 | Twin gating and rollback prevent harmful control actions without excessive false blocks or unsafe rollback delay. | Harm prevention, false block, rollback sensitivity/specificity, detection/rollback delay, residual harm. | Pilot n=3-5 injected episodes/cell; confirmatory n=30 where authorized and registered. | Contingency/Wilson intervals for binomial outcomes; paired Wilcoxon/Holm for delay/harm comparisons; exact declared failure counts. | 10-15 min/injected episode x pilot 3-5 and confirmatory 30 per fault class, plus cleanup. |
+| RQ5 | Prediction and dual explanations increase operator decision accuracy and reduce decision time without reducing confidence. | Accuracy, decision time, confidence, NASA-TLX/workload rating. | Pilot n=3-5 participants/scenario design; final sample determined by prespecified repeated-measures power analysis. | Counterbalanced repeated-measures model with scenario/participant effects; paired/Friedman/Wilcoxon as preregistered; Holm for planned comparisons. | 45-90 min setup/pilot participant x n=3-5, then 30-60 min/participant for the final approved study. |
+
+### "Events disabled" definition
+
+Events disabled is defined independently for each provider:
+
+- **LSTM:** set `hide-scheduled-events`/`scheduled_types=[]` so future scheduled-event features are zeroed at input assembly. Historical event channels may remain visible only if the registered ablation specifically preserves them; for full event suppression, use the registered no-events training or inference filter consistently for train and test.
+- **Rule-based provider:** disable event contributions to the forecast by setting every event contribution to zero, while preserving baseline EWMA and trend terms unchanged. This is the provider-level equivalent of suppressing event features, not a change to utilization history or topology.
+
+Both definitions exclude the institutional event contribution while holding every other input and seed fixed.
