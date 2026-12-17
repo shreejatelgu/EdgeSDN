@@ -28,15 +28,25 @@ public final class AgentModels {
     }
 
     public record TwinRequest(List<FlowSpec> flows, List<MeterSpec> meters, List<TrafficFlow> traffic,
-                              List<ProbePair> probes, int durationSec, String protocol) {
+                              List<ProbePair> probes, int durationSec, String protocol, int parallelStreams,
+                              String windowSize) {
+        public TwinRequest(List<FlowSpec> flows, List<MeterSpec> meters, List<TrafficFlow> traffic,
+                           List<ProbePair> probes, int durationSec, String protocol) {
+            this(flows, meters, traffic, probes, durationSec, protocol, 1, "256K");
+        }
+
         public TwinRequest(List<FlowSpec> flows, List<MeterSpec> meters, List<TrafficFlow> traffic,
                            List<ProbePair> probes, int durationSec) {
-            this(flows, meters, traffic, probes, durationSec, "UDP");
+            this(flows, meters, traffic, probes, durationSec, "UDP", 1, "256K");
         }
     }
 
     public record FlowResult(String tag, String src, String dst, double offeredMbps, Double deliveredMbps,
-                             Double lossPct) {
+                             Double lossPct, Integer tcpRetransmissions) {
+        public FlowResult(String tag, String src, String dst, double offeredMbps, Double deliveredMbps,
+                          Double lossPct) {
+            this(tag, src, dst, offeredMbps, deliveredMbps, lossPct, null);
+        }
     }
 
     public record ProbeResult(String tag, String src, String dst, Double avgRttMs, Double lossPct) {
@@ -54,9 +64,14 @@ public final class AgentModels {
     }
 
     public record LiveTrafficRequest(List<TrafficFlow> traffic, int durationSec, String protocol,
-                                     String experimentId) {
+                                     String experimentId, int parallelStreams, String windowSize) {
+        public LiveTrafficRequest(List<TrafficFlow> traffic, int durationSec, String protocol,
+                                  String experimentId) {
+            this(traffic, durationSec, protocol, experimentId, 1, "256K");
+        }
+
         public LiveTrafficRequest(List<TrafficFlow> traffic, int durationSec) {
-            this(traffic, durationSec, "UDP", null);
+            this(traffic, durationSec, "UDP", null, 1, "256K");
         }
     }
 }

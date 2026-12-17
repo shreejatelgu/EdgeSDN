@@ -35,12 +35,20 @@ public class TwinService {
     public TwinResult simulate(TopologyIndex t, List<FlowSpec> activeFlows, List<MeterSpec> activeMeters,
                                List<FlowSpec> candidateFlows, List<MeterSpec> candidateMeters,
                                List<TrafficFlow> traffic, List<ProbePair> probes) {
+        return simulate(t, activeFlows, activeMeters, candidateFlows, candidateMeters, traffic, probes,
+                "UDP", 1, "256K");
+    }
+
+    public TwinResult simulate(TopologyIndex t, List<FlowSpec> activeFlows, List<MeterSpec> activeMeters,
+                               List<FlowSpec> candidateFlows, List<MeterSpec> candidateMeters,
+                               List<TrafficFlow> traffic, List<ProbePair> probes, String protocol,
+                               int parallelStreams, String windowSize) {
         List<FlowSpec> flows = new ArrayList<>(routing.baselineFlowsFlat(t));
         flows.addAll(activeFlows);
         flows.addAll(candidateFlows);
         List<MeterSpec> meters = new ArrayList<>(activeMeters);
         meters.addAll(candidateMeters);
         return agent.simulate(new TwinRequest(flows, meters, traffic, probes, props.getTwin().getDurationSec(),
-                "UDP"));
+                protocol, parallelStreams, windowSize));
     }
 }

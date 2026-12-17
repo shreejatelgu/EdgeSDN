@@ -58,11 +58,18 @@ public class ScenarioService {
 
     /** demands: traffic class id -> Mbps offered on the live network. */
     public record LiveTrafficCommand(@NotEmpty Map<String, Double> demands, @Min(10) @Max(3600) Integer durationSec,
-                                     @Pattern(regexp = "(?i)UDP") String protocol,
+                                     @Pattern(regexp = "(?i)^(UDP|TCP)$") String protocol,
                                      @Pattern(regexp = "RQ2_TWIN_FIDELITY") String experimentMode,
-                                     @Pattern(regexp = "[0-9a-fA-F-]{36}") String experimentId) {
+                                     @Pattern(regexp = "[0-9a-fA-F-]{36}") String experimentId,
+                                     @Min(1) @Max(16) Integer parallelStreams,
+                                     @Pattern(regexp = "[1-9][0-9]*(K|M)?") String windowSize) {
         public LiveTrafficCommand(Map<String, Double> demands, Integer durationSec) {
-            this(demands, durationSec, "UDP", null, null);
+            this(demands, durationSec, "UDP", null, null, 1, "256K");
+        }
+
+        public LiveTrafficCommand(Map<String, Double> demands, Integer durationSec, String protocol,
+                                  String experimentMode, String experimentId) {
+            this(demands, durationSec, protocol, experimentMode, experimentId, 1, "256K");
         }
     }
 
@@ -155,8 +162,11 @@ public class ScenarioService {
 
     public Map<String, Object> startLiveTraffic(LiveTrafficCommand cmd, String actor) {
         String protocol = cmd.protocol() == null ? "UDP" : cmd.protocol().toUpperCase(java.util.Locale.ROOT);
+        if ("TCP".equals(protocol) && cmd.experimentMode() == null) {
+            throw new BadRequestException("TCP live traffic requires the RQ2_TWIN_FIDELITY experiment mode");
+        }
         if (cmd.experimentMode() != null) {
-            experimentMode.requireEnabled("RQ2_PHASE_2A_UDP_REROUTE", actor);
+            experimentMode.requireEnabled("RQ2_TWIN_FIDELITY_" + protocol, actor);
         }
         TopologyIndex t = topology.require();
         for (String cls : cmd.demands().keySet()) {
@@ -166,11 +176,15 @@ public class ScenarioService {
         }
         List<TrafficFlow> flows = traffic.flows(t, cmd.demands());
         int duration = cmd.durationSec() == null ? 600 : cmd.durationSec();
+        int parallelStreams = cmd.parallelStreams() == null ? ("TCP".equals(protocol) ? 4 : 1)
+                : cmd.parallelStreams();
+        String windowSize = cmd.windowSize() == null ? "256K" : cmd.windowSize();
         Map<String, Object> res = agent.startLiveTraffic(new LiveTrafficRequest(flows, duration, protocol,
-                cmd.experimentId()));
+                cmd.experimentId(), parallelStreams, windowSize));
         audit.record(AuditType.LIVE_TRAFFIC, actor, null, null,
                 "Live demo traffic started (" + protocol + ", " + flows.size() + " flows, " + duration + " s)",
                 Map.of("demands", cmd.demands(), "protocol", protocol,
+                        "parallelStreams", parallelStreams, "windowSize", windowSize,
                         "experimentMode", cmd.experimentMode() == null ? "disabled" : cmd.experimentMode(),
                         "experimentId", cmd.experimentId() == null ? "none" : cmd.experimentId()));
         return res;

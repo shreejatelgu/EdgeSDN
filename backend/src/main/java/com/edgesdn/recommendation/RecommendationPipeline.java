@@ -95,9 +95,10 @@ public class RecommendationPipeline {
     }
 
     @Async("pipelineExecutor")
-    public void run(long recId, LinkForecast forecast) {
+    public void run(long recId, LinkForecast forecast, String workloadProtocol,
+                    int parallelStreams, String windowSize, Map<String, Double> experimentDemands) {
         try {
-            execute(recId, forecast);
+            execute(recId, forecast, workloadProtocol, parallelStreams, windowSize, experimentDemands);
         } catch (Exception e) {
             log.warn("Recommendation pipeline {} failed: {}", recId, e.getMessage(), e);
             recs.findById(recId).ifPresent(r -> {
@@ -111,7 +112,8 @@ public class RecommendationPipeline {
         }
     }
 
-    private void execute(long recId, LinkForecast f) {
+    private void execute(long recId, LinkForecast f, String workloadProtocol,
+                         int parallelStreams, String windowSize, Map<String, Double> experimentDemands) {
         Recommendation r = recs.findById(recId).orElseThrow();
         PolicyConfig p = policies.get();
         TopologyIndex t = topology.require();
@@ -139,8 +141,10 @@ public class RecommendationPipeline {
         }
 
         // ---- predicted demand and candidates
-        Map<String, Double> demand = traffic.predictedClassDemand(t, telemetry.latestGroupDemandMbps(), target,
-                f.predictedUtilization(), classPaths);
+        Map<String, Double> demand = experimentDemands.isEmpty()
+                ? traffic.predictedClassDemand(t, telemetry.latestGroupDemandMbps(), target,
+                f.predictedUtilization(), classPaths)
+                : new LinkedHashMap<>(experimentDemands);
         r.setClassDemandJson(json.write(demand));
         r.setWeightsJson(json.write(Map.of("improvement", p.getWeightImprovement(),
                 "confidence", p.getWeightConfidence(), "risk", p.getWeightRisk())));
@@ -155,7 +159,8 @@ public class RecommendationPipeline {
         // ---- digital twin: baseline (current rules) + every candidate under identical predicted traffic
         List<TrafficFlow> flows = traffic.flows(t, demand);
         List<ProbePair> probes = traffic.probes(t);
-        TwinResult baseRes = twin.simulate(t, activeFlows, activeMeters, List.of(), List.of(), flows, probes);
+        TwinResult baseRes = twin.simulate(t, activeFlows, activeMeters, List.of(), List.of(), flows, probes,
+                workloadProtocol, parallelStreams, windowSize);
         KpiSummary baseKpi = kpi.summarize(baseRes, target.id(), Set.of());
         r.setBaselineKpiJson(JsonCodec.truncate(json.write(baseKpi), 20000));
         r = recs.save(r);
@@ -178,7 +183,8 @@ public class RecommendationPipeline {
             c.setConfidence(f.confidence());
             Scored s;
             try {
-                TwinResult res = twin.simulate(t, activeFlows, activeMeters, a.flows(), a.meters(), flows, probes);
+                TwinResult res = twin.simulate(t, activeFlows, activeMeters, a.flows(), a.meters(), flows, probes,
+                        workloadProtocol, parallelStreams, windowSize);
                 Set<String> limited = a.type() == ActionType.RATE_LIMIT ? Set.of(a.trafficClass().id()) : Set.of();
                 KpiSummary ck = kpi.summarize(res, target.id(), limited);
                 // Compare like with like: exclude the limited class from the baseline's protected KPIs too.

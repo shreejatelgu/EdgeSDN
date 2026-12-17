@@ -140,3 +140,59 @@ be configured for 10–15 valid UDP/REROUTE repetitions. The runner does not alt
 approval policy, bypass the twin gate, or start an unregistered grid. Results
 are labeled `simulation`, because Mininet is an emulated network. This phase is
 `not run` until the ADMIN experiment-mode preflight succeeds.
+
+## RQ2 Phase 2B: protocol/action/load grid
+
+Phase 2B extends Phase 2A without changing or replacing its preregistered UDP
+reroute pilot. It is not run by this implementation task. The grid has 12 cells:
+UDP/TCP × REROUTE/RATE_LIMIT × 10/20/25 Mbps, with 30 valid repetitions per
+cell (360 valid repetitions total), allowing up to 60 attempts per cell; failed
+attempts are logged and do not count toward the valid-repetition target. Use
+the same `LAB` workload class for both
+actions because it is non-HIGH priority (and therefore RATE_LIMIT-eligible)
+while still having the topology-reviewed alternate route required for
+REROUTE. Each repetition runs the naturally generated recommendation; do not
+force a forecast or relax the twin gate. A cell attempt without a fresh eligible
+candidate is logged as failed/skipped and does not count toward its target.
+
+Randomize all condition/repetition order with the registered seed. Use four
+iperf2 TCP streams per flow and a 256K TCP window; keep UDP as the existing
+iperf2 datagram workload. Configure each offered-demand level in the traffic
+profile and record the actual offered/delivered goodput. The configured
+workload duration is 900 seconds to support consecutive candidate-ranking
+replays, with a 180-second monitoring window and 30-second cooldown. For every
+valid run, approve through the ordinary ADMIN approval endpoint, monitor for
+the registered window, capture the complete 15-second live KPI series, revert,
+stop traffic, cool down, and verify healthy baseline routing. Any failed
+approval, rollback, cleanup, health check, or missing baseline/post sample is
+preserved in raw output and excluded from valid-repetition counts.
+Failed-attempt cleanup also applies the registered cooldown before the final
+health/baseline check, so a failed run cannot immediately contaminate the next
+attempt.
+Read-only preflight verifies a fresh ML forecast covers the target link but
+does not require pre-load congestion. Recommendations are generated only after
+the registered workload starts and must pass the unchanged natural forecast
+and twin gates; no forecast is overridden or forced.
+
+For each protocol/action/load cell, calculate repetition-level utilization,
+latency and loss MAE, RMSE, signed bias, and 95% t intervals; calculate MAPE
+only where the measured change exceeds its registered KPI-specific minimum
+(never for packet loss). Report `source: simulation` and the number of valid
+repetitions `n` for every result row. Do not treat 15-second samples as
+independent repetitions. Emit `not run` and a non-zero status when a requested
+condition has no valid data; do not create a success-shaped empty summary.
+
+As a separate, nested ranking analysis, retain recommendations with at least
+two twin-selectable candidates. Under the same workload, apply each candidate
+in turn through ordinary approval, revert between candidates, and restore the
+same clean baseline. Compare each candidate's twin raw improvement with its
+live measured improvement using the registered KPI weights; report Spearman
+rho, p-value and candidate-trial `n`. A candidate replay is an explicit
+experiment-only ADMIN operation, separately audited and unavailable when
+`EDGE_EXPERIMENT_MODE` is off. Ranking observations are not independent grid
+repetitions and must not inflate per-cell `n`.
+
+The grid has no results until run in an authorized isolated Mininet/OVS
+environment. Never generate estimates or simulated substitutes for missing
+cells. Record failed/aborted attempts and system metadata in each unique
+timestamped raw directory; write summaries only from collected observations.

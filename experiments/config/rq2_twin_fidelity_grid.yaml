@@ -1,0 +1,83 @@
+experiment: rq2_twin_fidelity_grid
+experiment_id: rq2_twin_fidelity_grid_20261209
+phase: 2B
+status: not_run
+source: simulation
+seed: 20261204
+grid:
+  protocols: [UDP, TCP]
+  actions: [REROUTE, RATE_LIMIT]
+  demand_levels_mbps: [10.0, 20.0, 25.0]
+  repetitions_per_cell: 30
+  max_attempts_per_cell: 60
+  randomize_condition_order: true
+  ranking_test:
+    enabled: true
+    minimum_selectable_candidates: 2
+    same_traffic_class_only: true
+    statistical_unit: candidate_trial
+    counts_toward_grid_repetitions: false
+  tcp:
+    parallel_streams_per_flow: 4
+    window_size: 256K
+pilot:
+  target_link_id: c1-d4
+  traffic_class_id: LAB
+  demand_mbps: 25.0
+  action_type: REROUTE
+  workload_startup_sec: 5
+  workload_duration_sec: 900
+  monitoring_window_sec: 180
+  live_sample_interval_sec: 15
+  cooldown_sec: 30
+  recommendation_timeout_sec: 180
+  poll_interval_sec: 2
+  health_endpoint: /api/network/status
+preflight:
+  expected_model_version: lstm-20261015-1450
+  max_prediction_age_sec: 180
+  require_fresh_target_forecast: true
+  policy:
+    approvalMode: MANUAL
+    minImprovement: 0.05
+    rateLimitFraction: 0.6
+    maxCandidates: 3
+    congestionUtilThreshold: 0.8
+    congestionRiskThreshold: 0.5
+    monitorWindowSec: 180
+  improvement_weights:
+    target-link-util: 0.35
+    max-link-util: 0.25
+    latency: 0.25
+    loss: 0.15
+analysis:
+  statistical_unit: repetition
+  aggregate_samples_within_repetition: mean_post_window_minus_baseline
+  kpis: [target_link_util, avg_latency_ms, loss_pct]
+  error_metrics: [MAE, RMSE, signed_bias, MAPE_above_registered_delta_threshold]
+  packet_loss_error_unit: percentage_points
+  confidence_interval: 95_percent_t_over_repetitions
+  utilization_unit: fraction_of_link_capacity
+  latency_unit: mean_end_to_end_ping_RTT_ms
+  loss_unit: mean_ping_packet_loss_percentage_points
+  mape_min_abs_actual_delta: {target_link_util: 0.01, avg_latency_ms: 1.0}
+  mape_not_applicable: [loss_pct]
+  mape_inclusion_rule: abs_actual_delta_strictly_greater_than_threshold
+  missingness_policy: preserve_NA_and_record_exclusion_reason
+parameters:
+  require_experiment_mode: true
+  require_admin: true
+  require_manual_approval: true
+  require_ordinary_approval_endpoint: true
+  require_candidate_revert_between_trials: true
+  require_network_health_after_each_repetition: true
+required_metadata:
+  - git_commit
+  - library_and_tool_versions
+  - host_cpu_ram
+  - topology_sha256
+  - traffic_profile_sha256
+  - controller_version_or_unavailable
+  - agent_version
+  - clock_offset_ms_or_unavailable
+  - experiment_id

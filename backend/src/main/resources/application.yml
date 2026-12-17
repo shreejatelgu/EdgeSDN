@@ -8,9 +8,13 @@ spring:
     url: jdbc:postgresql://localhost:5432/edge_sdn
     username: edge_sdn
     password: edge_sdn
+  flyway:
+    enabled: false
+    baseline-on-migrate: ${EDGE_FLYWAY_BASELINE_ON_MIGRATE:false}
+    baseline-version: 0
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     open-in-view: false
     properties:
       hibernate:
@@ -39,7 +43,7 @@ edge:
   # Python twin-agent running inside the Ubuntu VM (owns the live Mininet network and the digital twin).
   agent:
     base-url: http://localhost:8000
-    token: change-me-agent-token
+    token: agent-token
     connect-timeout-ms: 3000
     read-timeout-ms: 120000
 

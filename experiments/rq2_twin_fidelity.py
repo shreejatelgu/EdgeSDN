@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import copy
 from collections import deque
 import csv
 import datetime as dt
@@ -29,7 +30,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from experiments.lib.stats import describe
+from experiments.lib.stats import describe, spearman_correlation
 
 KPI_FIELDS = {
     "target_link_util": ("twin_target_link_util", "live_target_link_util", 0.01, "fraction"),
@@ -312,6 +313,29 @@ def build_twin_preflight(topology, pilot, twin_min_demand_mbps=1.0, max_flow_rat
             "probes": probes, "evidence": evidence}
 
 
+def validate_topology_action_eligibility(topology, pilot, actions):
+    profile = build_twin_preflight(topology, pilot)
+    group = next((g for g in topology["groups"] if g["name"] == pilot["traffic_class_id"]), None)
+    if group is None or group["server"]:
+        raise RuntimeError("configured traffic class must be a client group")
+    eligible = []
+    for action in actions:
+        if action == "REROUTE":
+            eligible.append(action)
+        elif action == "RATE_LIMIT" and group["priority"].upper() != "HIGH":
+            eligible.append(action)
+        else:
+            raise RuntimeError(f"{action} is not eligible for traffic class {group['name']} "
+                               f"with priority {group['priority']}")
+    profile["traffic_class_priority"] = group["priority"]
+    profile["eligible_actions"] = eligible
+    return profile
+
+
+def grid_actions(config):
+    return config.get("grid", {}).get("actions", [config["pilot"].get("action_type", "REROUTE")])
+
+
 def _twin_kpis(result, target_link_id):
     flows = result.get("flows") or []
     offered = sum(float(f.get("offeredMbps") or 0) for f in flows)
@@ -393,6 +417,15 @@ def _record_check(report, name, operation):
     except Exception as exc:
         report["checks"].append({"name": name, "status": "FAIL", "reason": f"{type(exc).__name__}: {exc}"})
         return None
+
+
+def target_link_forecast(forecast_run, target_link_id):
+    forecasts = [forecast for forecast in forecast_run.get("forecasts", [])
+                 if forecast.get("linkId") == target_link_id]
+    target = max(forecasts, key=lambda forecast: forecast["predictedUtilization"], default=None)
+    if target is None:
+        raise RuntimeError(f"fresh ML forecast does not include target link {target_link_id}")
+    return target
 
 
 def run_read_only_preflight(api, config, username, password):
@@ -505,13 +538,15 @@ def run_read_only_preflight(api, config, username, password):
                 agent_health = None
 
     route_evidence = None
+    action_eligibility = None
     twin_request = None
     if topology:
-        def verify_route():
-            spec = build_twin_preflight(topology, pilot)
-            return spec["evidence"]
-        route_evidence = _record_check(report, "selected topology link has an alternate workload route",
-                                       verify_route)
+        route_evidence = _record_check(
+            report, "selected topology link has an alternate workload route",
+            lambda: build_twin_preflight(topology, pilot)["evidence"])
+        action_eligibility = _record_check(report, "traffic class is eligible for registered actions",
+                                           lambda: validate_topology_action_eligibility(
+                                               topology, pilot, grid_actions(config)))
         if route_evidence:
             twin_request = build_twin_preflight(topology, pilot)
 
@@ -524,35 +559,17 @@ def run_read_only_preflight(api, config, username, password):
     latest_run = latest_result["run"] if latest_result else None
     latest = latest_result["identity"] if latest_result else None
 
-    target_forecast = None
     if latest and latest_run:
-        forecasts = [f for f in latest_run.get("forecasts", [])
-                     if f.get("linkId") == pilot["target_link_id"]]
-        if forecasts:
-            target_forecast = max(forecasts, key=lambda f: f["predictedUtilization"])
-        if not target_forecast:
-            report["checks"].append({"name": "natural forecast targets selected link",
-                                     "status": "FAIL", "reason": "latest ML run has no forecast for "
-                                     + pilot["target_link_id"]})
-        elif not policy:
-            report["checks"].append({"name": "natural forecast targets selected link",
-                                     "status": "FAIL", "reason": "recommendation policy was not verified"})
-        elif policy and (target_forecast["predictedUtilization"] < policy["congestionUtilThreshold"]
-                         or target_forecast["congestionRisk"] < policy["congestionRiskThreshold"]):
-            report["checks"].append({
-                "name": "natural forecast targets selected link", "status": "FAIL",
-                "reason": "selected link does not meet the unchanged congestion trigger",
-                "evidence": target_forecast})
-        else:
-            report["checks"].append({"name": "natural forecast targets selected link", "status": "PASS",
-                                     "evidence": target_forecast})
+        _record_check(
+            report, "fresh ML forecast covers selected link",
+            lambda: target_link_forecast(latest_run, pilot["target_link_id"]))
     else:
-        report["checks"].append({"name": "natural forecast targets selected link", "status": "FAIL",
+        report["checks"].append({"name": "fresh ML forecast covers selected link", "status": "FAIL",
                                  "reason": "fresh ML forecast was not verified"})
 
     candidate_ready = (mode is not None and policy is not None and ml_status is not None
                        and topology is not None and network is not None and telemetry is not None
-                       and active is not None and active_clear and not any(
+                       and active is not None and active_clear and action_eligibility is not None and not any(
                            c["name"] == "twin-agent credentials and topology match" and c["status"] == "FAIL"
                            for c in report["checks"]) and twin_request is not None)
     if candidate_ready:
@@ -633,6 +650,7 @@ def check_baseline(api: Api):
 
 def validate_attempt_prerequisites(api, config):
     preflight = config["preflight"]
+    pilot = config["pilot"]
     mode = api.call("GET", "/api/experiments/status")
     if mode.get("role") != "ADMIN" or mode.get("experimentMode") is not True:
         raise RuntimeError("not run: ADMIN authorization and backend experiment mode are required")
@@ -643,14 +661,7 @@ def validate_attempt_prerequisites(api, config):
     policy = api.call("GET", "/api/policy")
     if any(policy.get(key) != value for key, value in preflight["policy"].items()):
         raise RuntimeError("not run: recommendation policy changed from the registered values")
-    target_forecasts = [f for f in forecast_run.get("forecasts", [])
-                        if f.get("linkId") == config["pilot"]["target_link_id"]]
-    target_forecast = max(target_forecasts, key=lambda f: f["predictedUtilization"], default=None)
-    if (target_forecast is None
-            or target_forecast["predictedUtilization"] < policy["congestionUtilThreshold"]
-            or target_forecast["congestionRisk"] < policy["congestionRiskThreshold"]):
-        raise RuntimeError("not run: natural ML forecast does not meet the unchanged congestion trigger "
-                           "for " + config["pilot"]["target_link_id"])
+    target_link_forecast(forecast_run, pilot["target_link_id"])
     network = health(api)
     if network.get("controller", {}).get("reachable") is not True:
         raise RuntimeError("not run: ODL is unreachable")
@@ -664,10 +675,12 @@ def validate_attempt_prerequisites(api, config):
     topology = api.call("GET", "/api/topology")
     if not topology.get("loaded") or not topology.get("topology"):
         raise RuntimeError("not run: baseline topology is not loaded")
-    spec = build_twin_preflight(topology["topology"], config["pilot"])
+    spec = validate_topology_action_eligibility(topology["topology"], pilot, config["grid"]["actions"])
     return {"ml_model_version": preflight["expected_model_version"],
-            "target_link_id": config["pilot"]["target_link_id"],
+            "target_link_id": pilot["target_link_id"],
             "reroute_path": spec["evidence"]["reroute_path"],
+            "traffic_class_priority": spec["traffic_class_priority"],
+            "eligible_actions": spec["eligible_actions"],
             "policy": policy}
 
 
@@ -714,6 +727,11 @@ def wait_monitor(api: Api, enforcement_id: int, window_sec: int, poll_sec: int):
     return state
 
 
+def complete_cooldown(run, cooldown_sec):
+    time.sleep(int(cooldown_sec))
+    run["cooldown_sec_applied"] = int(cooldown_sec)
+
+
 def revert_if_active(api: Api, enforcement_id: int, reason: str):
     state = api.call("GET", f"/api/enforcements/{enforcement_id}")
     if state.get("status") in ACTIVE:
@@ -726,7 +744,7 @@ def fetch_experiment_samples(api: Api, experiment_id: str):
     return [row for row in csv.DictReader(text.splitlines()) if row.get("experiment_id") == experiment_id]
 
 
-def summarize_pairs(paired, kpi_name: str):
+def summarize_pairs(paired, kpi_name: str, mape_thresholds=None):
     errors = [row["predicted_delta"] - row["measured_delta"] for row in paired]
     absolute = [abs(e) for e in errors]
     squared = [e * e for e in errors]
@@ -743,12 +761,15 @@ def summarize_pairs(paired, kpi_name: str):
     square_ci = ci_or_missing(square_desc)
     root_ci = ([max(0.0, square_ci[0]) ** 0.5, max(0.0, square_ci[1]) ** 0.5]
                if square_ci[0] is not None else [None, None])
-    threshold = KPI_FIELDS[kpi_name][2]
-    mape = ([] if kpi_name == "loss_pct" else
+    thresholds = mape_thresholds or {
+        name: fields[2] for name, fields in KPI_FIELDS.items() if name != "loss_pct"
+    }
+    threshold = thresholds.get(kpi_name)
+    mape = ([] if kpi_name == "loss_pct" or threshold is None else
             [abs(row["predicted_delta"] - row["measured_delta"]) / abs(row["measured_delta"]) * 100
-             for row in paired if abs(row["measured_delta"]) >= threshold])
-    small_delta_n = (sum(abs(row["measured_delta"]) < threshold for row in paired)
-                     if kpi_name != "loss_pct" else 0)
+             for row in paired if abs(row["measured_delta"]) > float(threshold)])
+    small_delta_n = (sum(abs(row["measured_delta"]) <= float(threshold) for row in paired)
+                     if kpi_name != "loss_pct" and threshold is not None else 0)
     return {"n": len(errors), "mae": mae_desc["mean"], "rmse": square_desc["mean"] ** 0.5,
             "signed_bias": bias_desc["mean"],
             "mae_ci95": ci_or_missing(mae_desc),
@@ -761,13 +782,14 @@ def summarize_pairs(paired, kpi_name: str):
 def build_paired_runs(records, samples):
     by_experiment = {}
     for row in samples:
-        by_experiment.setdefault(row.get("experiment_id"), []).append(row)
+        key = (row.get("experiment_id"), str(row.get("enforcement_id")))
+        by_experiment.setdefault(key, []).append(row)
     paired_by_kpi = {name: [] for name in KPI_FIELDS}
     details = []
     for run in records:
         if run.get("status") != "complete":
             continue
-        run_samples = by_experiment.get(run["experiment_id"], [])
+        run_samples = by_experiment.get((run["experiment_id"], str(run["enforcement_id"])), [])
         baseline = next((s for s in run_samples if s.get("sample_phase") == "baseline_live"), None)
         post = [s for s in run_samples if s.get("sample_phase") == "post_enforcement_live"]
         if baseline is None or not post:
@@ -775,6 +797,8 @@ def build_paired_runs(records, samples):
             continue
         record = {"run_index": run["run_index"], "experiment_id": run["experiment_id"],
                   "enforcement_id": run["enforcement_id"], "source": "simulation",
+                  "protocol": run.get("protocol", "UDP"), "action_type": run.get("action_type", "REROUTE"),
+                  "traffic_class_id": run.get("traffic_class_id"), "demand_mbps": run.get("demand_mbps"),
                   "n_post_samples": len(post), "post_offsets_sec": [int(parse_number(s.get("t_offset_sec")) or 0)
                                                                         for s in post]}
         for kpi, (twin_field, live_field, _, unit) in KPI_FIELDS.items():
@@ -794,6 +818,8 @@ def build_paired_runs(records, samples):
             live_delta = sum(post_live) / len(post_live) - base_live
             twin_delta = twin_candidate - twin_base
             pair = {"run_index": run["run_index"], "experiment_id": run["experiment_id"],
+                    "protocol": run.get("protocol", "UDP"), "action_type": run.get("action_type", "REROUTE"),
+                    "traffic_class_id": run.get("traffic_class_id"), "demand_mbps": run.get("demand_mbps"),
                     "predicted_delta": twin_delta, "measured_delta": live_delta,
                     "baseline_live": base_live, "post_live_mean": sum(post_live) / len(post_live),
                     "baseline_twin": twin_base, "candidate_twin": twin_candidate,
@@ -829,12 +855,47 @@ def plot_pairs(paired_by_kpi: dict[str, list], output_dir: Path):
         plt.close(fig)
 
 
+def live_measured_improvement(samples, weights):
+    baseline = next((sample for sample in samples if sample.get("sample_phase") == "baseline_live"), None)
+    post = [sample for sample in samples if sample.get("sample_phase") == "post_enforcement_live"]
+    if baseline is None or not post:
+        return None
+
+    def mean(field):
+        baseline_value = parse_number(baseline.get(field))
+        post_values = [parse_number(sample.get(field)) for sample in post]
+        post_values = [value for value in post_values if value is not None]
+        if baseline_value is None or not post_values:
+            return None, None
+        return baseline_value, sum(post_values) / len(post_values)
+
+    before_target, after_target = mean("live_target_link_util")
+    before_max, after_max = mean("live_max_link_util")
+    before_latency, after_latency = mean("live_avg_latency_ms")
+    before_loss, after_loss = mean("live_loss_pct")
+    required = (before_target, after_target, before_max, after_max, before_latency, after_latency,
+                before_loss, after_loss)
+    if any(value is None for value in required):
+        return None
+    before = {"target_link_utilization": before_target, "max_link_utilization": before_max,
+              "protected_latency_ms": before_latency, "protected_loss_pct": before_loss}
+    after = {"target_link_utilization": after_target, "max_link_utilization": after_max,
+             "protected_latency_ms": after_latency, "protected_loss_pct": after_loss}
+    return twin_raw_improvement(before, after, weights)
+
+
 def record_run(api, config, run_index, repetition, raw_dir):
     pilot = config["pilot"]
+    protocol = pilot.get("protocol", "UDP").upper()
+    action_type = pilot.get("action_type", "REROUTE").upper()
+    parallel_streams = int(pilot.get("parallel_streams", 4 if protocol == "TCP" else 1))
+    window_size = pilot.get("window_size", "256K")
     experiment_id = str(uuid.uuid4())
     run = {"source": "simulation", "pilot_id": config.get("experiment_id"),
            "attempt_id": str(uuid.uuid4()), "run_index": run_index, "repetition": repetition,
-           "experiment_id": experiment_id, "protocol": "UDP", "action_type": "REROUTE",
+           "experiment_id": experiment_id, "protocol": protocol, "action_type": action_type,
+           "traffic_class_id": pilot["traffic_class_id"], "demand_mbps": float(pilot["demand_mbps"]),
+           "parallel_streams": parallel_streams, "window_size": window_size,
            "status": "running", "started_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
            "evaluation_run_id": None, "evaluation_state": "not_started",
            "enforcement_id": None, "recommendation_id": None, "candidate_id": None}
@@ -846,18 +907,28 @@ def record_run(api, config, run_index, repetition, raw_dir):
         prior_ids = {int(r["id"]) for r in api.call("GET", "/api/recommendations")}
         traffic_status = api.call("POST", "/api/scenarios/live-traffic", {
             "demands": {pilot["traffic_class_id"]: float(pilot["demand_mbps"])},
-            "durationSec": int(pilot["workload_duration_sec"]), "protocol": "UDP",
+            "durationSec": int(pilot["workload_duration_sec"]), "protocol": protocol,
             "experimentMode": "RQ2_TWIN_FIDELITY", "experimentId": experiment_id,
+            "parallelStreams": parallel_streams, "windowSize": window_size,
         })
         started_traffic = True
         run["workload_status"] = traffic_status
-        if (traffic_status.get("protocol") != "UDP"
-                or int(traffic_status.get("streams", 0)) != 4
-                or abs(float(traffic_status.get("offeredMbps", 0)) - float(pilot["demand_mbps"])) > 0.05
+        offered_for_class = (traffic_status.get("offeredByClass") or {}).get(pilot["traffic_class_id"])
+        if (traffic_status.get("protocol") != protocol
+                or int(traffic_status.get("streams", 0)) < 1
+                or offered_for_class is None
+                or abs(float(offered_for_class) - float(pilot["demand_mbps"])) > 0.05
+                or (protocol == "TCP" and (
+                    int(traffic_status.get("parallelStreams", 0)) != parallel_streams
+                    or traffic_status.get("windowSize") != window_size))
                 or traffic_status.get("experimentId") != experiment_id):
-            raise RuntimeError(f"generated UDP workload did not match registered profile: {traffic_status}")
+            raise RuntimeError(f"generated {protocol} workload did not match registered profile: {traffic_status}")
         time.sleep(int(pilot["workload_startup_sec"]))
-        evaluation = api.call("POST", "/api/recommendations/evaluate")
+        evaluation = api.call("POST", "/api/recommendations/evaluate", {
+            "protocol": protocol, "experimentMode": "RQ2_TWIN_FIDELITY",
+            "parallelStreams": parallel_streams, "windowSize": window_size,
+            "demands": {pilot["traffic_class_id"]: float(pilot["demand_mbps"])},
+        })
         run["evaluation_run_id"] = evaluation["runId"]
         run["prediction_run_id"] = evaluation["runId"]
         run["evaluation_provider"] = evaluation.get("provider")
@@ -871,78 +942,156 @@ def record_run(api, config, run_index, repetition, raw_dir):
         run["evaluation_state"] = "recommendation_received"
         rec = recommendation["recommendation"]
         run["recommendation_id"] = int(rec["id"])
+        save_run_checkpoint(checkpoint_path, run)
         if rec.get("targetLinkId") != pilot["target_link_id"]:
             raise RuntimeError(f"forecast target {rec.get('targetLinkId')} does not match registered "
                                f"REROUTE target {pilot['target_link_id']}")
-        reroutes = [c for c in recommendation.get("candidates", [])
-                    if c.get("status") == "SELECTABLE" and c.get("actionType") == "REROUTE"]
-        selected_id = rec.get("selectedCandidateId")
-        candidate = next((c for c in reroutes if c.get("id") == selected_id), None)
+        eligible = [c for c in recommendation.get("candidates", [])
+                    if c.get("status") == "SELECTABLE" and c.get("actionType") == action_type
+                    and c.get("trafficClass") == pilot["traffic_class_id"]]
+        candidate = min(eligible, key=lambda c: c.get("rankNo", float("inf"))) if eligible else None
         if candidate is None:
-            raise RuntimeError("the recommendation has no twin-selectable selected REROUTE candidate")
-        if candidate.get("trafficClass") != pilot["traffic_class_id"]:
-            raise RuntimeError(f"selected REROUTE workload class {candidate.get('trafficClass')} does not "
-                               f"match registered class {pilot['traffic_class_id']}")
+            raise RuntimeError(f"recommendation has no twin-selectable {action_type} candidate for "
+                               f"{pilot['traffic_class_id']}")
         run["candidate_id"] = int(candidate["id"])
+        run["candidate_raw_improvement"] = candidate.get("rawImprovement")
+        run["candidate_status"] = candidate.get("status")
         run["baseline_twin_kpi"] = json.loads(rec["baselineKpiJson"]) if rec.get("baselineKpiJson") else None
         run["candidate_twin_kpi"] = json.loads(candidate["twinKpiJson"]) if candidate.get("twinKpiJson") else None
+        save_run_checkpoint(checkpoint_path, run)
         if not run["baseline_twin_kpi"] or not run["candidate_twin_kpi"]:
             raise RuntimeError("recommendation did not preserve both baseline and candidate twin KPIs")
         if rec.get("status") != "PENDING_APPROVAL":
             raise RuntimeError(f"expected existing manual approval state; got {rec.get('status')}")
-        approved = api.call("POST", f"/api/recommendations/{rec['id']}/approve", {
-            "candidateId": int(candidate["id"]), "comment": f"RQ2 Phase 2A pilot {experiment_id}"})
-        run["enforcement_id"] = approved.get("enforcementId")
-        if run["enforcement_id"] is None:
-            raise RuntimeError("existing approval endpoint returned no enforcement id")
-        state = wait_monitor(api, int(run["enforcement_id"]), int(pilot["monitoring_window_sec"]),
-                             int(pilot["poll_interval_sec"]))
-        run["enforcement_final_status"] = state.get("status")
-        if state.get("status") == "ROLLED_BACK":
-            raise RuntimeError("automatic rollback occurred before the registered monitoring window ended")
-        final = revert_if_active(api, int(run["enforcement_id"]),
-                                 "RQ2 Phase 2A pilot complete; restore baseline routing")
-        run["revert_status"] = final.get("status")
-        if final.get("status") != "REVERTED":
-            raise RuntimeError(f"manual revert did not restore baseline; status={final.get('status')}")
+        selectable_for_class = [item for item in recommendation.get("candidates", [])
+                                if item.get("status") == "SELECTABLE"
+                                and item.get("trafficClass") == pilot["traffic_class_id"]
+                                and item.get("rawImprovement") is not None]
+        ranking_config = config.get("grid", {}).get("ranking_test", {})
+        ranking_enabled = ranking_config.get("enabled", False)
+        if ranking_enabled and len(selectable_for_class) >= int(
+                ranking_config.get("minimum_selectable_candidates", 2)):
+            trial_candidates = [candidate] + [item for item in selectable_for_class
+                                              if item["id"] != candidate["id"]]
+            run["ranking_status"] = "running"
+        else:
+            trial_candidates = [candidate]
+            run["ranking_status"] = "not_available" if ranking_enabled else "not_requested"
+        run["ranking_trials"] = []
+        run["enforcement_ids"] = []
+        primary_samples_valid = False
+        for trial_index, trial_candidate in enumerate(trial_candidates):
+            trial_record = {"candidate_id": int(trial_candidate["id"]),
+                            "action_type": trial_candidate["actionType"],
+                            "traffic_class_id": trial_candidate["trafficClass"],
+                            "predicted_improvement": trial_candidate.get("rawImprovement"),
+                            "status": "running"}
+            run["ranking_trials"].append(trial_record)
+            try:
+                if trial_index > 0:
+                    api.call("POST", f"/api/experiments/recommendations/{rec['id']}/rearm")
+                approved = api.call("POST", f"/api/recommendations/{rec['id']}/approve", {
+                    "candidateId": int(trial_candidate["id"]),
+                    "comment": f"RQ2 Phase {config['phase']} candidate trial {experiment_id}"})
+                enforcement_id = approved.get("enforcementId")
+                if enforcement_id is None:
+                    raise RuntimeError("ordinary approval endpoint returned no enforcement id")
+                enforcement_id = int(enforcement_id)
+                run["enforcement_ids"].append(enforcement_id)
+                if trial_index == 0:
+                    run["enforcement_id"] = enforcement_id
+                save_run_checkpoint(checkpoint_path, run)
+                state = wait_monitor(api, enforcement_id, int(pilot["monitoring_window_sec"]),
+                                     int(pilot["poll_interval_sec"]))
+                trial_record["enforcement_id"] = enforcement_id
+                trial_record["enforcement_final_status"] = state.get("status")
+                if state.get("status") == "ROLLED_BACK":
+                    raise RuntimeError("automatic rollback occurred before the registered monitoring window ended")
+                final = revert_if_active(api, enforcement_id,
+                                         "RQ2 candidate trial complete; restore baseline routing")
+                trial_record["revert_status"] = final.get("status")
+                if final.get("status") != "REVERTED":
+                    raise RuntimeError(f"manual revert did not restore baseline; status={final.get('status')}")
+                health(api)
+                check_baseline(api)
+                trial_samples = [sample for sample in fetch_experiment_samples(api, experiment_id)
+                                 if str(sample.get("enforcement_id")) == str(enforcement_id)]
+                baseline_count = sum(sample.get("sample_phase") == "baseline_live" for sample in trial_samples)
+                post_count = sum(sample.get("sample_phase") == "post_enforcement_live"
+                                 for sample in trial_samples)
+                trial_record["baseline_sample_count"] = baseline_count
+                trial_record["post_sample_count"] = post_count
+                if baseline_count != 1 or post_count < 1:
+                    raise RuntimeError("candidate trial is missing its baseline or post-enforcement samples")
+                measured = live_measured_improvement(
+                    trial_samples, config.get("preflight", {}).get("improvement_weights", {}))
+                trial_record["measured_improvement"] = measured
+                trial_record["status"] = "complete" if measured is not None else "invalid"
+                if trial_candidate["id"] == candidate["id"]:
+                    run["baseline_sample_count"] = baseline_count
+                    run["post_sample_count"] = post_count
+                    run["revert_status"] = final.get("status")
+                    primary_samples_valid = True
+                sample_file = raw_dir / f"samples_{run_index:02d}_candidate_{trial_candidate['id']}.csv"
+                with sample_file.open("w", newline="", encoding="utf-8") as stream:
+                    writer = csv.DictWriter(stream, fieldnames=list(trial_samples[0]))
+                    writer.writeheader()
+                    writer.writerows(trial_samples)
+            except Exception as exc:
+                trial_record["status"] = "failed"
+                trial_record["failure_reason"] = f"{type(exc).__name__}: {exc}"
+                if trial_index == 0:
+                    raise
+                run["ranking_status"] = "partial"
+                break
+        if not primary_samples_valid:
+            raise RuntimeError("primary grid candidate did not produce a valid live KPI pair")
+        if run["ranking_status"] == "running":
+            run["ranking_status"] = ("complete" if all(item.get("status") == "complete"
+                                                        for item in run["ranking_trials"])
+                                     else "partial")
         api.call("POST", "/api/scenarios/live-traffic/stop")
         started_traffic = False
-        time.sleep(int(pilot["cooldown_sec"]))
+        complete_cooldown(run, pilot["cooldown_sec"])
         health(api)
         check_baseline(api)
         samples = fetch_experiment_samples(api, experiment_id)
-        run["baseline_sample_count"] = sum(s.get("sample_phase") == "baseline_live" for s in samples)
-        run["post_sample_count"] = sum(s.get("sample_phase") == "post_enforcement_live" for s in samples)
         with (raw_dir / f"samples_{run_index:02d}.csv").open("w", newline="", encoding="utf-8") as stream:
             if samples:
                 writer = csv.DictWriter(stream, fieldnames=list(samples[0].keys()))
                 writer.writeheader(); writer.writerows(samples)
-        if run["baseline_sample_count"] != 1 or run["post_sample_count"] < 1:
-            raise RuntimeError("invalid run: expected one baseline and at least one post-enforcement sample")
         run["status"] = "complete"
     except BaseException as exc:
         run["status"] = "aborted" if isinstance(exc, KeyboardInterrupt) else "failed"
         run["failure_reason"] = f"{type(exc).__name__}: {exc}"
     finally:
-        eid = run.get("enforcement_id")
-        if eid is not None:
+        enforcement_ids = run.get("enforcement_ids", [run.get("enforcement_id")])
+        for eid in enforcement_ids:
+            if eid is None:
+                continue
             try:
                 cleanup = revert_if_active(api, int(eid), "RQ2 pilot cleanup")
-                run["cleanup_enforcement_status"] = cleanup.get("status")
+                run.setdefault("cleanup_enforcement_statuses", {})[str(eid)] = cleanup.get("status")
             except Exception as exc:
-                run["cleanup_failure"] = f"revert: {exc}"
+                run["cleanup_failure"] = (run.get("cleanup_failure", "") + f" revert {eid}: {exc}").strip()
         if started_traffic:
             try:
                 api.call("POST", "/api/scenarios/live-traffic/stop")
                 run["traffic_stopped_in_cleanup"] = True
             except Exception as exc:
                 run["cleanup_failure"] = (run.get("cleanup_failure", "") + f" stop traffic: {exc}").strip()
+        if run.get("status") != "complete":
+            complete_cooldown(run, pilot["cooldown_sec"])
         try:
             health(api); check_baseline(api)
             run["cleanup_health"] = "healthy_baseline"
         except Exception as exc:
             run["cleanup_health"] = "failed"
             run["cleanup_failure"] = (run.get("cleanup_failure", "") + f" final health/baseline: {exc}").strip()
+        if run.get("cleanup_failure"):
+            run["status"] = "failed"
+            run["failure_reason"] = (run.get("failure_reason", "") + " cleanup failed: "
+                                     + run["cleanup_failure"]).strip()
     run["finished_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
     append_jsonl(raw_dir / "runs.jsonl", run)
     save_run_checkpoint(checkpoint_path, run)
@@ -997,18 +1146,302 @@ def summary_outputs(config, records, samples, raw_dir, timestamp):
     return summary_csv, summary_json, plot_dir
 
 
+def grid_summary_outputs(config, records, samples, raw_dir, timestamp, summary_root=None):
+    paired_by_kpi, paired_records = build_paired_runs(records, samples)
+    grid = config["grid"]
+    mape_thresholds = config["analysis"]["mape_min_abs_actual_delta"]
+    required_n = int(grid["repetitions_per_cell"])
+    conditions = [(protocol, action, float(demand))
+                  for protocol in grid["protocols"]
+                  for action in grid["actions"]
+                  for demand in grid["demand_levels_mbps"]]
+    rows = []
+    for protocol, action, demand in conditions:
+        for kpi in KPI_FIELDS:
+            pairs = [pair for pair in paired_by_kpi[kpi]
+                     if pair["protocol"] == protocol and pair["action_type"] == action
+                     and float(pair["demand_mbps"]) == demand]
+            stats = summarize_pairs(pairs, kpi, mape_thresholds)
+            status = "not run" if stats["n"] == 0 else (
+                "complete" if stats["n"] >= required_n else "partial")
+            rows.append({"source": "simulation", "n": stats["n"], "status": status,
+                         "protocol": protocol, "action_type": action, "demand_mbps": demand,
+                         "kpi": kpi, "unit": KPI_FIELDS[kpi][3], "required_n": required_n,
+                         "mean_absolute_error": stats["mae"],
+                         "mae_ci95_low": stats["mae_ci95"][0], "mae_ci95_high": stats["mae_ci95"][1],
+                         "rmse": stats["rmse"], "rmse_ci95_low": stats["rmse_ci95"][0],
+                         "rmse_ci95_high": stats["rmse_ci95"][1], "signed_bias": stats["signed_bias"],
+                         "bias_ci95_low": stats["bias_ci95"][0], "bias_ci95_high": stats["bias_ci95"][1],
+                         "mape_percent": stats["mape_percent"], "mape_n": stats["mape_n"],
+                         "mape_zero_or_small_delta_n": stats["mape_zero_or_small_delta_n"],
+                         "mape_not_applicable_n": stats["mape_not_applicable_n"]})
+
+    ranking_trials = [trial for run in records if run.get("ranking_status") in {"complete", "partial"}
+                      for trial in run.get("ranking_trials", [])
+                      if trial.get("status") == "complete"
+                      and trial.get("predicted_improvement") is not None
+                      and trial.get("measured_improvement") is not None]
+    predicted = [float(trial["predicted_improvement"]) for trial in ranking_trials]
+    measured = [float(trial["measured_improvement"]) for trial in ranking_trials]
+    if len(ranking_trials) >= 2 and len(set(predicted)) > 1 and len(set(measured)) > 1:
+        correlation = spearman_correlation(predicted, measured)
+        ranking_status = "complete"
+        rho, p_value = correlation["rho"], correlation["p_value"]
+    else:
+        ranking_status = "not run"
+        rho = p_value = None
+    ranking_row = {"source": "simulation", "n": len(ranking_trials), "status": ranking_status,
+                   "metric": "spearman_twin_vs_live_candidate_improvement",
+                   "rho": rho, "p_value": p_value}
+
+    summary_root = summary_root or ROOT / "results" / "summary"
+    summary_root.mkdir(parents=True, exist_ok=True)
+    summary_csv = summary_root / f"rq2_twin_fidelity_grid_{timestamp}.csv"
+    summary_json = summary_root / f"rq2_twin_fidelity_grid_{timestamp}.json"
+    ranking_csv = summary_root / f"rq2_twin_fidelity_grid_ranking_{timestamp}.csv"
+    for path in (summary_csv, summary_json, ranking_csv):
+        if path.exists():
+            raise FileExistsError(f"refusing to overwrite existing result: {path}")
+    with summary_csv.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    with ranking_csv.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(ranking_row))
+        writer.writeheader()
+        writer.writerow(ranking_row)
+    cells_complete = all(row["status"] == "complete" for row in rows)
+    ranking_complete = ranking_status == "complete"
+    metadata = {"experiment": config["experiment"], "experiment_id": config["experiment_id"],
+                "phase": config["phase"], "source": "simulation",
+                "status": "complete" if cells_complete and ranking_complete else "partial",
+                "valid_unit": "one aggregated repetition per protocol/action/demand cell",
+                "post_samples_aggregated": "mean of available 15-second samples within enforcement window",
+                "runs_attempted": len(records),
+                "runs_complete": sum(run.get("status") == "complete" for run in records),
+                "runs_failed_or_aborted": [run for run in records if run.get("status") != "complete"],
+                "paired_repetition_details": paired_records,
+                "grid_summary": rows, "ranking_trials": ranking_trials,
+                "ranking_summary": ranking_row,
+                "outputs": {"raw_directory": str(raw_dir), "summary_csv": str(summary_csv),
+                            "summary_json": str(summary_json), "ranking_csv": str(ranking_csv)}}
+    write_json(summary_json, metadata)
+    return summary_csv, summary_json, ranking_csv, cells_complete and ranking_complete
+
+
+def grid_condition_order(grid, max_attempts, seed):
+    conditions = []
+    rng = random.Random(seed)
+    cells = [{"protocol": protocol, "action_type": action, "demand_mbps": float(demand)}
+             for protocol in grid["protocols"] for action in grid["actions"]
+             for demand in grid["demand_levels_mbps"]]
+    for attempt in range(1, max_attempts + 1):
+        round_conditions = [dict(cell, repetition=attempt) for cell in cells]
+        rng.shuffle(round_conditions)
+        conditions.extend(round_conditions)
+    return conditions
+
+
+def run_grid(args, config_path, config):
+    grid = config["grid"]
+    repetitions = int(grid["repetitions_per_cell"] if args.repetitions_per_cell is None
+                      else args.repetitions_per_cell)
+    max_attempts = int(grid.get("max_attempts_per_cell", repetitions))
+    if repetitions < 1:
+        print("not run: repetitions per grid cell must be positive")
+        return 1
+    if max_attempts < repetitions:
+        print("not run: maximum attempts per cell cannot be below the valid repetition target")
+        return 1
+    if (set(grid["protocols"]) != {"UDP", "TCP"}
+            or set(grid["actions"]) != {"REROUTE", "RATE_LIMIT"}
+            or len(grid["demand_levels_mbps"]) != 3):
+        print("not run: grid must register UDP/TCP, REROUTE/RATE_LIMIT, and three demand levels")
+        return 1
+    if any(float(level) <= 0 for level in grid["demand_levels_mbps"]):
+        print("not run: registered demand levels must be positive")
+        return 1
+    pilot = config["pilot"]
+    tcp = grid["tcp"]
+    try:
+        username, password, credential_source = admin_credentials()
+    except RuntimeError as exc:
+        username = password = None
+        credential_source = "unavailable"
+        credential_error = str(exc)
+    else:
+        credential_error = None
+
+    if args.preflight_only:
+        if not username or not password:
+            print(f"not run: {credential_error}")
+            return 1
+        api = Api(args.api, username, password)
+        report = run_read_only_preflight(api, config, username, password)
+        timestamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        report_path = ROOT / "results" / "preflight" / f"{config['experiment_id']}_{timestamp}.json"
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        if report_path.exists():
+            print(f"not run: refusing to overwrite preflight report {report_path}")
+            return 1
+        report["config_sha256"] = sha256_file(config_path)
+        write_json(report_path, report)
+        print(f"Preflight: {report.get('go_no_go', 'NO_GO')}")
+        print(f"Report: {report_path}")
+        return 0 if report.get("go_no_go") == "GO" else 2
+
+    timestamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    raw_dir = ROOT / "results" / "raw" / config["experiment"] / timestamp
+    raw_dir.mkdir(parents=True, exist_ok=False)
+    (raw_dir / "config.yaml").write_text(config_path.read_text(encoding="utf-8"), encoding="utf-8")
+    conditions = grid_condition_order(grid, max_attempts, int(config["seed"]))
+    if not grid.get("randomize_condition_order", True):
+        conditions.sort(key=lambda c: (c["repetition"], c["protocol"], c["action_type"],
+                                       c["demand_mbps"]))
+    metadata = {"experiment": config["experiment"], "experiment_id": config["experiment_id"],
+                "phase": config["phase"], "source": "simulation", "status": "not_run",
+                "started_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+                "git_commit": git_commit(), "config_sha256": sha256_file(config_path),
+                "python": platform.python_version(), "platform": platform.platform(),
+                "cpu": platform.processor(), "cpu_count": os.cpu_count(), "ram_bytes": ram_bytes(),
+                "library_versions": library_versions(), "parameters": config,
+                "planned_cells": len(grid["protocols"]) * len(grid["actions"]) * len(grid["demand_levels_mbps"]),
+                "planned_repetitions_per_cell": repetitions,
+                "maximum_attempts_per_cell": max_attempts,
+                "planned_valid_repetitions": len(grid["protocols"]) * len(grid["actions"])
+                    * len(grid["demand_levels_mbps"]) * repetitions,
+                "planned_attempts": len(conditions),
+                "environment": {"admin_credentials_present": bool(username and password),
+                                "admin_credential_source": credential_source,
+                                "experiment_mode_required": True}}
+    write_json(raw_dir / "metadata.json", metadata)
+    write_json(raw_dir / "randomization.json", {
+        "seed": int(config["seed"]), "order": conditions,
+        "tcp_parallel_streams_per_flow": int(tcp["parallel_streams_per_flow"]),
+        "tcp_window_size": tcp["window_size"]})
+    records = []
+    api = None
+    try:
+        if not username or not password:
+            raise RuntimeError(f"not run: {credential_error}")
+        if importlib.util.find_spec("matplotlib") is None:
+            raise RuntimeError("not run: matplotlib is required by the existing RQ2 runner")
+        api = Api(args.api, username, password)
+        mode = api.call("GET", "/api/experiments/status")
+        if mode.get("role") != "ADMIN" or mode.get("experimentMode") is not True:
+            raise RuntimeError("not run: backend experiment mode and ADMIN authorization are required")
+        policy = api.call("GET", "/api/policy")
+        if (policy.get("approvalMode") != "MANUAL"
+                or int(policy.get("monitorWindowSec", -1)) != int(pilot["monitoring_window_sec"])):
+            raise RuntimeError("not run: registered manual approval and monitoring window are required")
+        health_state = health(api)
+        check_baseline(api)
+        preflight = run_read_only_preflight(api, config, username, password)
+        write_json(raw_dir / "preflight.json", preflight)
+        if preflight.get("go_no_go") != "GO":
+            raise RuntimeError("not run: read-only ML, topology, target, twin and safety preflight returned NO_GO")
+        topology_view = api.call("GET", "/api/topology")
+        topology = topology_view.get("topology") or {}
+        metadata.update({"status": "running", "preflight": preflight,
+                         "topology_sha256": sha256_bytes(json.dumps(topology, sort_keys=True).encode()),
+                         "traffic_profile_sha256": sha256_bytes(json.dumps({
+                             "traffic_class": pilot["traffic_class_id"],
+                             "demand_levels_mbps": grid["demand_levels_mbps"],
+                             "protocols": grid["protocols"], "tcp": tcp}, sort_keys=True).encode()),
+                         "agent_version": health_state.get("agent", {}).get("agentVersion"),
+                         "controller_version": "unavailable through current controller status endpoint",
+                         "clock_offset_ms": api.clock_offset_ms})
+        write_json(raw_dir / "metadata.json", metadata)
+        valid_per_cell = {}
+        for run_index, condition in enumerate(conditions, start=1):
+            cell_key = (condition["protocol"], condition["action_type"], condition["demand_mbps"])
+            if valid_per_cell.get(cell_key, 0) >= repetitions:
+                continue
+            trial_config = copy.deepcopy(config)
+            trial_config["pilot"].update({
+                "protocol": condition["protocol"], "action_type": condition["action_type"],
+                "demand_mbps": condition["demand_mbps"],
+                "parallel_streams": int(tcp["parallel_streams_per_flow"])
+                    if condition["protocol"] == "TCP" else 1,
+                "window_size": tcp["window_size"],
+            })
+            print("RQ2 grid {}/{}: {} {} {} Mbps repetition {}".format(
+                run_index, len(conditions), condition["protocol"], condition["action_type"],
+                condition["demand_mbps"], condition["repetition"]), flush=True)
+            run = record_run(api, trial_config, run_index, condition["repetition"], raw_dir)
+            run["grid_attempt"] = condition["repetition"]
+            if run.get("status") == "complete":
+                valid_per_cell[cell_key] = valid_per_cell.get(cell_key, 0) + 1
+                run["valid_repetition"] = valid_per_cell[cell_key]
+            records.append(run)
+            write_json(raw_dir / "runs.json", records)
+            if run.get("cleanup_failure"):
+                raise RuntimeError(f"run cleanup failed; aborting grid: {run['cleanup_failure']}")
+
+        experiment_ids = {run["experiment_id"] for run in records if run.get("enforcement_id")}
+        export = api.call("GET", "/api/experiments/twin-vs-live.csv")
+        reader = csv.DictReader(export.splitlines())
+        rows = [row for row in reader if row.get("experiment_id") in experiment_ids]
+        with (raw_dir / "twin-vs-live.csv").open("w", newline="", encoding="utf-8") as stream:
+            fields = reader.fieldnames or ["source", "n", "experiment_id", "enforcement_id"]
+            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows)
+        summary_csv, summary_json, ranking_csv, complete = grid_summary_outputs(
+            config, records, rows, raw_dir, timestamp)
+        metadata["status"] = "complete" if complete else "partial"
+        metadata["finished_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
+        metadata["outputs"] = {"summary_csv": str(summary_csv), "summary_json": str(summary_json),
+                               "ranking_csv": str(ranking_csv), "raw_live_csv": str(raw_dir / "twin-vs-live.csv")}
+        write_json(raw_dir / "metadata.json", metadata)
+        if not complete:
+            print("not run: one or more cells lack 30 valid repetitions or ranking data is insufficient")
+            return 1
+        print(summary_csv)
+        return 0
+    except BaseException as exc:
+        metadata["status"] = "aborted" if isinstance(exc, KeyboardInterrupt) else "not_run"
+        metadata["failure_reason"] = f"{type(exc).__name__}: {exc}"
+        metadata["finished_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
+        if api is not None:
+            try:
+                for run in records:
+                    for enforcement_id in run.get("enforcement_ids", [run.get("enforcement_id")]):
+                        if enforcement_id:
+                            revert_if_active(api, int(enforcement_id), "RQ2 grid final cleanup")
+                api.call("POST", "/api/scenarios/live-traffic/stop")
+                health(api)
+                check_baseline(api)
+                metadata["final_cleanup"] = "healthy_baseline"
+            except Exception as cleanup_exc:
+                metadata["final_cleanup"] = f"failed: {cleanup_exc}"
+        write_json(raw_dir / "metadata.json", metadata)
+        append_jsonl(raw_dir / "failures.jsonl", {"at_utc": metadata["finished_utc"],
+                                                   "status": metadata["status"],
+                                                   "reason": metadata["failure_reason"]})
+        print(f"not run: {metadata['failure_reason']}")
+        return 130 if isinstance(exc, KeyboardInterrupt) else 1
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="experiments/config/rq2_twin_fidelity.yaml")
     parser.add_argument("--api", default=os.getenv("EDGE_SDN_API", "http://localhost:8080"))
     parser.add_argument("--repetitions", type=int, default=None,
                         help="pilot is five attempts; after pilot validation, target 10-15 valid repetitions")
+    parser.add_argument("--repetitions-per-cell", type=int, default=None,
+                        help="RQ2 grid shakedown override; confirmatory runs require the registered 30 per cell")
     parser.add_argument("--pilot-validation", help="completed five-run pilot summary JSON required for 10-15 valid repetitions")
     parser.add_argument("--preflight-only", action="store_true",
                         help="run service/topology/prediction/twin gates without generating live traffic")
     args = parser.parse_args()
     config_path = (ROOT / args.config).resolve()
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    if config.get("phase") == "2B":
+        if args.repetitions is not None:
+            print("not run: use --repetitions-per-cell with an RQ2 Phase 2B config")
+            return 1
+        return run_grid(args, config_path, config)
     repetitions = (int(config["pilot"]["attempted_repetitions"])
                    if args.repetitions is None else args.repetitions)
     extended = repetitions > int(config["pilot"]["attempted_repetitions"])

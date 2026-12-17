@@ -90,7 +90,39 @@ public class PredictionService {
     }
 
     public synchronized ForecastRun runOnce(boolean publish) {
+        return runOnce(publish, "UDP", 1, "256K", Map.of());
+    }
+
+    public synchronized ForecastRun runOnce(boolean publish, String workloadProtocol,
+                                            int parallelStreams, String windowSize) {
+        return runOnce(publish, workloadProtocol, parallelStreams, windowSize, Map.of());
+    }
+
+    public synchronized ForecastRun runOnce(boolean publish, String workloadProtocol,
+                                            int parallelStreams, String windowSize,
+                                            Map<String, Double> experimentDemands) {
+        if (!"UDP".equals(workloadProtocol) && !"TCP".equals(workloadProtocol)) {
+            throw new IllegalArgumentException("workload protocol must be UDP or TCP");
+        }
+        if (parallelStreams < 1 || parallelStreams > 16
+                || windowSize == null || !windowSize.matches("[1-9][0-9]*(?:K|M)?")) {
+            throw new IllegalArgumentException("invalid workload parallel-stream or window-size setting");
+        }
+        if (experimentDemands == null || experimentDemands.values().stream().anyMatch(
+                value -> value == null || !Double.isFinite(value) || value <= 0)) {
+            throw new IllegalArgumentException("experimental demand profile must contain finite positive rates");
+        }
         TopologyIndex t = topology.require();
+        for (Map.Entry<String, Double> entry : experimentDemands.entrySet()) {
+            var trafficClass = t.trafficClass(entry.getKey())
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "unknown experimental traffic class: " + entry.getKey()));
+            int hosts = t.hostsOf(trafficClass.destination()).size();
+            if (entry.getValue() > props.getTwin().getMaxFlowRateMbps() * hosts) {
+                throw new IllegalArgumentException("experimental demand exceeds per-flow capacity for "
+                        + entry.getKey());
+            }
+        }
         PolicyConfig policy = policies.get();
         PredictionInput input = buildInput(t, policy);
 
@@ -141,7 +173,8 @@ public class PredictionService {
         }
 
         if (publish) {
-            publisher.publishEvent(new ForecastCompletedEvent(run));
+            publisher.publishEvent(new ForecastCompletedEvent(run, workloadProtocol, parallelStreams, windowSize,
+                    Map.copyOf(experimentDemands)));
         }
         return run;
     }

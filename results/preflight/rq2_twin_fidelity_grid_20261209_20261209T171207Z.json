@@ -1,0 +1,3789 @@
+{
+  "experiment": "rq2_twin_fidelity_grid",
+  "experiment_id": "rq2_twin_fidelity_grid_20261209",
+  "phase": "2B",
+  "preflight_started_utc": "2026-12-09T17:12:06.173713+00:00",
+  "live_traffic_started": false,
+  "production_policy_changed": false,
+  "checks": [
+    {
+      "name": "ADMIN authentication and experiment mode",
+      "status": "FAIL",
+      "reason": "RuntimeError: GET /api/experiments/status: HTTP 409: {\"timestamp\":\"2026-12-09T17:12:07.021816709Z\",\"status\":409,\"error\":\"Conflict\",\"message\":\"Experiment mode is disabled; set EDGE_EXPERIMENT_MODE=true to enable RQ2_TWIN_FIDELITY_PREFLIGHT\",\"path\":\"/api/experiments/status\"}"
+    },
+    {
+      "name": "unchanged manual recommendation policy",
+      "status": "PASS",
+      "evidence": {
+        "id": 1,
+        "approvalMode": "MANUAL",
+        "weightImprovement": 0.5,
+        "weightConfidence": 0.2,
+        "weightRisk": 0.3,
+        "congestionUtilThreshold": 0.8,
+        "congestionRiskThreshold": 0.5,
+        "minImprovement": 0.05,
+        "maxCandidates": 3,
+        "rateLimitFraction": 0.6,
+        "autoMaxRisk": 0.25,
+        "autoMinScore": 0.35,
+        "autoMinConfidence": 0.6,
+        "autoAllowedActions": "REROUTE",
+        "autoMaxPerHour": 3,
+        "recommendationTtlMinutes": 15,
+        "monitorWindowSec": 180,
+        "rollbackUtilIncreasePct": 15.0,
+        "rollbackLatencyIncreasePct": 50.0,
+        "rollbackLossPct": 5.0,
+        "updatedAt": "2026-11-29T09:46:11.342731Z",
+        "updatedBy": "admin"
+      }
+    },
+    {
+      "name": "ML service health and trained-model identity",
+      "status": "PASS",
+      "evidence": {
+        "active_provider": "ML",
+        "reachable": true,
+        "model_version": "lstm-20261015-1450",
+        "model_type": "LstmForecaster",
+        "is_trained_model": true
+      }
+    },
+    {
+      "name": "baseline topology loaded",
+      "status": "PASS",
+      "evidence": {
+        "loaded": true,
+        "switch_count": 12,
+        "link_count": 15,
+        "group_count": 6,
+        "target_link_id": "c1-d4"
+      }
+    },
+    {
+      "name": "ODL, live network, and twin health",
+      "status": "PASS",
+      "evidence": {
+        "odl_reachable": true,
+        "connected_switches": 12,
+        "agent_status": "UP",
+        "live_up": true,
+        "twin_up": true
+      }
+    },
+    {
+      "name": "fresh ODL baseline telemetry",
+      "status": "PASS",
+      "evidence": {
+        "source": "ODL",
+        "polled_at": "2026-12-09T17:12:03.335624873Z",
+        "stale": false
+      }
+    },
+    {
+      "name": "no active enforcement or live workload",
+      "status": "PASS",
+      "evidence": {
+        "enforcements": [],
+        "live_traffic": {
+          "running": false,
+          "streams": 0,
+          "offeredMbps": 0,
+          "deliveredMbps": null,
+          "deliveredByClass": {},
+          "offeredByClass": {},
+          "experimentId": null,
+          "protocol": "UDP",
+          "tcpRetransmissions": null,
+          "parallelStreams": 1,
+          "windowSize": "256K",
+          "remainingSec": 0
+        }
+      }
+    },
+    {
+      "name": "twin-agent credentials and topology match",
+      "status": "FAIL",
+      "reason": "RuntimeError: twin-agent /topology: HTTP 401: {\"detail\":\"invalid agent token\"}"
+    },
+    {
+      "name": "selected topology link has an alternate workload route",
+      "status": "PASS",
+      "evidence": {
+        "target_link_id": "c1-d4",
+        "traffic_class_id": "LAB",
+        "baseline_path": [
+          "a6",
+          "d4",
+          "c1",
+          "d1",
+          "a2"
+        ],
+        "reroute_path": [
+          "a6",
+          "d4",
+          "c2",
+          "d1",
+          "a2"
+        ],
+        "demand_mbps": 25.0,
+        "traffic_flow_count": 14,
+        "target_class_flow_count": 3,
+        "traffic_offered_mbps": 28.98,
+        "candidate_type": "REROUTE",
+        "candidate_policy_eligible_by_topology": true
+      }
+    },
+    {
+      "name": "traffic class is eligible for registered actions",
+      "status": "PASS",
+      "evidence": {
+        "baseline_flows": [
+          {
+            "id": "edge-goto-c1",
+            "switchName": "c1",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-c2",
+            "switchName": "c2",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-d1",
+            "switchName": "d1",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-d2",
+            "switchName": "d2",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-d3",
+            "switchName": "d3",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-d4",
+            "switchName": "d4",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-a1",
+            "switchName": "a1",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-a2",
+            "switchName": "a2",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-a3",
+            "switchName": "a3",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-a4",
+            "switchName": "a4",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-a5",
+            "switchName": "a5",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-a6",
+            "switchName": "a6",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-base-c1-h1n1",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-c2-h1n1",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-d1-h1n1",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d2-h1n1",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h1n1",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h1n1",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h1n1",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-a2-h1n1",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h1n1",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h1n1",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h1n1",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h1n1",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h1n2",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-c2-h1n2",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-d1-h1n2",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d2-h1n2",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h1n2",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h1n2",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h1n2",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-a2-h1n2",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h1n2",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h1n2",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h1n2",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h1n2",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h1n3",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-c2-h1n3",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-d1-h1n3",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d2-h1n3",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h1n3",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h1n3",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h1n3",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-a2-h1n3",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h1n3",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h1n3",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h1n3",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h1n3",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h1n4",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-c2-h1n4",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-d1-h1n4",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d2-h1n4",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h1n4",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h1n4",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h1n4",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 5
+          },
+          {
+            "id": "edge-base-a2-h1n4",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h1n4",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h1n4",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h1n4",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h1n4",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h2n1",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-c2-h2n1",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-d1-h2n1",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-d2-h2n1",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h2n1",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h2n1",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h2n1",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h2n1",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-a3-h2n1",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h2n1",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h2n1",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h2n1",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h2n2",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-c2-h2n2",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-d1-h2n2",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-d2-h2n2",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h2n2",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h2n2",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h2n2",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h2n2",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-a3-h2n2",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h2n2",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h2n2",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h2n2",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h2n3",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-c2-h2n3",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-d1-h2n3",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-d2-h2n3",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h2n3",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h2n3",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h2n3",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h2n3",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-a3-h2n3",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h2n3",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h2n3",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h2n3",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h3n1",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-c2-h3n1",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d1-h3n1",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h3n1",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d3-h3n1",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h3n1",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h3n1",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h3n1",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h3n1",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-a4-h3n1",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h3n1",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h3n1",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h3n2",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-c2-h3n2",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d1-h3n2",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h3n2",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d3-h3n2",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h3n2",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h3n2",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h3n2",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h3n2",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-a4-h3n2",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h3n2",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h3n2",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h3n3",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-c2-h3n3",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d1-h3n3",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h3n3",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d3-h3n3",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h3n3",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h3n3",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h3n3",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h3n3",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-a4-h3n3",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h3n3",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h3n3",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h4n1",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-c2-h4n1",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d1-h4n1",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h4n1",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-d3-h4n1",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h4n1",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h4n1",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h4n1",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h4n1",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h4n1",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-a5-h4n1",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h4n1",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h4n2",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-c2-h4n2",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d1-h4n2",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h4n2",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-d3-h4n2",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h4n2",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h4n2",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h4n2",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h4n2",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h4n2",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-a5-h4n2",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h4n2",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h5n1",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-c2-h5n1",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-d1-h5n1",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h5n1",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h5n1",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d4-h5n1",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h5n1",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h5n1",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h5n1",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h5n1",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h5n1",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-a6-h5n1",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h5n2",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-c2-h5n2",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-d1-h5n2",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h5n2",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h5n2",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d4-h5n2",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h5n2",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h5n2",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h5n2",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h5n2",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h5n2",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-a6-h5n2",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h10n1",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 5
+          },
+          {
+            "id": "edge-base-c2-h10n1",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 5
+          },
+          {
+            "id": "edge-base-d1-h10n1",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h10n1",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h10n1",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h10n1",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-a1-h10n1",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h10n1",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h10n1",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h10n1",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h10n1",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h10n1",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-c1-h10n2",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 5
+          },
+          {
+            "id": "edge-base-c2-h10n2",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 5
+          },
+          {
+            "id": "edge-base-d1-h10n2",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h10n2",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h10n2",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h10n2",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-a1-h10n2",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h10n2",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h10n2",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h10n2",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h10n2",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h10n2",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 3
+          }
+        ],
+        "candidate_flows": [
+          {
+            "id": "edge-preflight-a6",
+            "switchName": "a6",
+            "table": 0,
+            "priority": 200,
+            "match": {
+              "ethType": 2048,
+              "ipv4Src": "10.0.10.0/24",
+              "ipv4Dst": "10.0.2.0/24"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-preflight-d4",
+            "switchName": "d4",
+            "table": 0,
+            "priority": 200,
+            "match": {
+              "ethType": 2048,
+              "ipv4Src": "10.0.10.0/24",
+              "ipv4Dst": "10.0.2.0/24"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-preflight-c2",
+            "switchName": "c2",
+            "table": 0,
+            "priority": 200,
+            "match": {
+              "ethType": 2048,
+              "ipv4Src": "10.0.10.0/24",
+              "ipv4Dst": "10.0.2.0/24"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-preflight-d1",
+            "switchName": "d1",
+            "table": 0,
+            "priority": 200,
+            "match": {
+              "ethType": 2048,
+              "ipv4Src": "10.0.10.0/24",
+              "ipv4Dst": "10.0.2.0/24"
+            },
+            "outputPort": 4
+          }
+        ],
+        "traffic": [
+          {
+            "tag": "EXAM_HALL",
+            "src": "h10n1",
+            "dst": "h1n1",
+            "rateMbps": 0.25
+          },
+          {
+            "tag": "EXAM_HALL",
+            "src": "h10n2",
+            "dst": "h1n2",
+            "rateMbps": 0.25
+          },
+          {
+            "tag": "EXAM_HALL",
+            "src": "h10n1",
+            "dst": "h1n3",
+            "rateMbps": 0.25
+          },
+          {
+            "tag": "EXAM_HALL",
+            "src": "h10n2",
+            "dst": "h1n4",
+            "rateMbps": 0.25
+          },
+          {
+            "tag": "LAB",
+            "src": "h10n1",
+            "dst": "h2n1",
+            "rateMbps": 8.33
+          },
+          {
+            "tag": "LAB",
+            "src": "h10n2",
+            "dst": "h2n2",
+            "rateMbps": 8.33
+          },
+          {
+            "tag": "LAB",
+            "src": "h10n1",
+            "dst": "h2n3",
+            "rateMbps": 8.33
+          },
+          {
+            "tag": "HOSTEL",
+            "src": "h10n2",
+            "dst": "h3n1",
+            "rateMbps": 0.33
+          },
+          {
+            "tag": "HOSTEL",
+            "src": "h10n1",
+            "dst": "h3n2",
+            "rateMbps": 0.33
+          },
+          {
+            "tag": "HOSTEL",
+            "src": "h10n2",
+            "dst": "h3n3",
+            "rateMbps": 0.33
+          },
+          {
+            "tag": "ADMIN",
+            "src": "h10n1",
+            "dst": "h4n1",
+            "rateMbps": 0.5
+          },
+          {
+            "tag": "ADMIN",
+            "src": "h10n2",
+            "dst": "h4n2",
+            "rateMbps": 0.5
+          },
+          {
+            "tag": "LIBRARY",
+            "src": "h10n1",
+            "dst": "h5n1",
+            "rateMbps": 0.5
+          },
+          {
+            "tag": "LIBRARY",
+            "src": "h10n2",
+            "dst": "h5n2",
+            "rateMbps": 0.5
+          }
+        ],
+        "probes": [
+          {
+            "tag": "EXAM_HALL",
+            "src": "h10n1",
+            "dst": "h1n1"
+          },
+          {
+            "tag": "LAB",
+            "src": "h10n1",
+            "dst": "h2n1"
+          },
+          {
+            "tag": "HOSTEL",
+            "src": "h10n1",
+            "dst": "h3n1"
+          },
+          {
+            "tag": "ADMIN",
+            "src": "h10n1",
+            "dst": "h4n1"
+          },
+          {
+            "tag": "LIBRARY",
+            "src": "h10n1",
+            "dst": "h5n1"
+          }
+        ],
+        "evidence": {
+          "target_link_id": "c1-d4",
+          "traffic_class_id": "LAB",
+          "baseline_path": [
+            "a6",
+            "d4",
+            "c1",
+            "d1",
+            "a2"
+          ],
+          "reroute_path": [
+            "a6",
+            "d4",
+            "c2",
+            "d1",
+            "a2"
+          ],
+          "demand_mbps": 25.0,
+          "traffic_flow_count": 14,
+          "target_class_flow_count": 3,
+          "traffic_offered_mbps": 28.98,
+          "candidate_type": "REROUTE",
+          "candidate_policy_eligible_by_topology": true
+        },
+        "traffic_class_priority": "MEDIUM",
+        "eligible_actions": [
+          "REROUTE",
+          "RATE_LIMIT"
+        ]
+      }
+    },
+    {
+      "name": "fresh ML prediction-source identity",
+      "status": "PASS",
+      "evidence": {
+        "run": {
+          "runId": "067f5a6a-0f2c-4063-9759-b7368c78a537",
+          "generatedAt": "2026-12-09T17:11:28.080687688Z",
+          "provider": "ML",
+          "fallbackUsed": false,
+          "fallbackReason": null,
+          "forecasts": [
+            {
+              "linkId": "c1-c2",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.005772219505161047,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 2.6716431875684066e-06,
+                  "contribution": -5.122274160385132e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-c2",
+              "horizonMinutes": 30,
+              "predictedUtilization": 6.822048453614116e-05,
+              "lower": 6.822048453614116e-05,
+              "upper": 6.822048453614116e-05,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.014558417798980372,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 2.6716431875684066e-06,
+                  "contribution": -1.0778239811770618e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-c2",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.03134205378592014,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 2.6716431875684066e-06,
+                  "contribution": -6.146728992462158e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d1",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.005774094723165035,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": -7.636845111846924e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d1",
+              "horizonMinutes": 30,
+              "predictedUtilization": 6.992869748501107e-05,
+              "lower": 6.992869748501107e-05,
+              "upper": 6.992869748501107e-05,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.014558515511453152,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": -1.6915873857215047e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d1",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.03134377859532833,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": -9.12696123123169e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d1",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.005774013698101044,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": 1.5832483768463135e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d1",
+              "horizonMinutes": 30,
+              "predictedUtilization": 6.99910378898494e-05,
+              "lower": 6.99910378898494e-05,
+              "upper": 6.99910378898494e-05,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.014558486920577707,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": 3.59541445504874e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d1",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.03134372644126415,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": 2.0489096641540527e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d2",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.005774092394858599,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": -7.543712854385376e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d2",
+              "horizonMinutes": 30,
+              "predictedUtilization": 6.992823182372376e-05,
+              "lower": 6.992823182372376e-05,
+              "upper": 6.992823182372376e-05,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.014558514427335467,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": -1.6698322724550962e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d2",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.03134377487003803,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": -9.12696123123169e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d2",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.005773983895778656,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": 4.330649971961975e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d2",
+              "horizonMinutes": 30,
+              "predictedUtilization": 7.000104960752651e-05,
+              "lower": 7.000104960752651e-05,
+              "upper": 7.000104960752651e-05,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.014558480012055952,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": 9.493669494986534e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d2",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.031343698501586914,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": 4.470348358154297e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d3",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.005774096352979541,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": -7.660128176212311e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d3",
+              "horizonMinutes": 30,
+              "predictedUtilization": 6.992869748501107e-05,
+              "lower": 6.992869748501107e-05,
+              "upper": 6.992869748501107e-05,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.014558516701072222,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": -1.6983176465146244e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d3",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.03134378418326378,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": -8.940696716308594e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d3",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.005773983895778656,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": 4.330649971961975e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d3",
+              "horizonMinutes": 30,
+              "predictedUtilization": 7.000104960752651e-05,
+              "lower": 7.000104960752651e-05,
+              "upper": 7.000104960752651e-05,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.014558480012055952,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": 9.493669494986534e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d3",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.031343698501586914,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": 4.470348358154297e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d4",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.005774168763309717,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": -1.5227124094963074e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d4",
+              "horizonMinutes": 30,
+              "predictedUtilization": 6.990995461819693e-05,
+              "lower": 6.990995461819693e-05,
+              "upper": 6.990995461819693e-05,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.014558525472239126,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": -3.2602110877633095e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c1-d4",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.03134385123848915,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": -1.6763806343078613e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d4",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.0057740549091249704,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": -3.282912075519562e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d4",
+              "horizonMinutes": 30,
+              "predictedUtilization": 6.99599549989216e-05,
+              "lower": 6.99599549989216e-05,
+              "upper": 6.99599549989216e-05,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.014558503782609478,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": -6.860500434413552e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "c2-d4",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.03134375438094139,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 4.557508873404004e-06,
+                  "contribution": -3.725290298461914e-08,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a1-d1",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.005777423270046711,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.836263764853356e-06,
+                  "contribution": -1.1757947504520416e-06,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a1-d1",
+              "horizonMinutes": 30,
+              "predictedUtilization": 7.201484550023451e-05,
+              "lower": 7.201484550023451e-05,
+              "upper": 7.201484550023451e-05,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.014558671613485785,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.836263764853356e-06,
+                  "contribution": -2.2845670173410326e-06,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a1-d1",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.031346891075372696,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.836263764853356e-06,
+                  "contribution": -1.1213123798370361e-06,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a2-d1",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.0057764300145208836,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.836263764853356e-06,
+                  "contribution": -1.9045546650886536e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a2-d1",
+              "horizonMinutes": 30,
+              "predictedUtilization": 7.195663783932105e-05,
+              "lower": 7.195663783932105e-05,
+              "upper": 7.195663783932105e-05,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.014558641687472118,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.836263764853356e-06,
+                  "contribution": -4.2251122067682445e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a2-d1",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.03134594298899174,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.836263764853356e-06,
+                  "contribution": -2.0302832126617432e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a3-d2",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.005776464473456144,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.836263764853356e-06,
+                  "contribution": -2.1327286958694458e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a3-d2",
+              "horizonMinutes": 30,
+              "predictedUtilization": 7.198894309112802e-05,
+              "lower": 7.198894309112802e-05,
+              "upper": 7.198894309112802e-05,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.01455863597948337,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.836263764853356e-06,
+                  "contribution": -4.5086198952049017e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a3-d2",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.031345995143055916,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.836263764853356e-06,
+                  "contribution": -2.0302832126617432e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a4-d2",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.005776481470093131,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.836263764853356e-06,
+                  "contribution": -2.2887252271175385e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a4-d2",
+              "horizonMinutes": 30,
+              "predictedUtilization": 7.20035532140173e-05,
+              "lower": 7.20035532140173e-05,
+              "upper": 7.20035532140173e-05,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.01455863158480497,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.836263764853356e-06,
+                  "contribution": -4.757457645609975e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a4-d2",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.03134600818157196,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.836263764853356e-06,
+                  "contribution": -2.123415470123291e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a5-d3",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.005776493111625314,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.836263764853356e-06,
+                  "contribution": -2.5122426450252533e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a5-d3",
+              "horizonMinutes": 30,
+              "predictedUtilization": 7.196443766588345e-05,
+              "lower": 7.196443766588345e-05,
+              "upper": 7.196443766588345e-05,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.014558642338670325,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.836263764853356e-06,
+                  "contribution": -5.340261850506067e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a5-d3",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.03134601004421711,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 6.836263764853356e-06,
+                  "contribution": -2.477318048477173e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a6-d4",
+              "horizonMinutes": 15,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.005773144541308284,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 2.7345054149918724e-06,
+                  "contribution": -9.119976311922073e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a6-d4",
+              "horizonMinutes": 30,
+              "predictedUtilization": 6.829184712842107e-05,
+              "lower": 6.829184712842107e-05,
+              "upper": 6.829184712842107e-05,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.014558455364749534,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 2.7345054149918724e-06,
+                  "contribution": -1.752010575728491e-06,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            },
+            {
+              "linkId": "a6-d4",
+              "horizonMinutes": 60,
+              "predictedUtilization": 0.0,
+              "lower": 0.0,
+              "upper": 0.0,
+              "congestionRisk": 0.0,
+              "confidence": 0.95,
+              "source": "ML/SHAP",
+              "modelVersion": "lstm-20261015-1450",
+              "factors": [
+                {
+                  "name": "timeOfDay",
+                  "value": 22.683333333333334,
+                  "contribution": -0.03134290874004364,
+                  "description": "Daily/weekly traffic pattern at 22.7h local"
+                },
+                {
+                  "name": "recentUtilization",
+                  "value": 2.7345054149918724e-06,
+                  "contribution": -8.530914783477783e-07,
+                  "description": "Current load 0% (window average 0%)"
+                }
+              ],
+              "counterfactuals": []
+            }
+          ]
+        },
+        "identity": {
+          "run_id": "067f5a6a-0f2c-4063-9759-b7368c78a537",
+          "generated_at": "2026-12-09T17:11:28.080687688Z",
+          "age_seconds": 39.806,
+          "provider": "ML",
+          "fallback_used": false,
+          "sources": [
+            "ML/SHAP"
+          ],
+          "model_versions": [
+            "lstm-20261015-1450"
+          ],
+          "forecast_count": 45
+        }
+      }
+    },
+    {
+      "name": "fresh ML forecast covers selected link",
+      "status": "PASS",
+      "evidence": {
+        "linkId": "c1-d4",
+        "horizonMinutes": 30,
+        "predictedUtilization": 6.990995461819693e-05,
+        "lower": 6.990995461819693e-05,
+        "upper": 6.990995461819693e-05,
+        "congestionRisk": 0.0,
+        "confidence": 0.95,
+        "source": "ML/SHAP",
+        "modelVersion": "lstm-20261015-1450",
+        "factors": [
+          {
+            "name": "timeOfDay",
+            "value": 22.683333333333334,
+            "contribution": -0.014558525472239126,
+            "description": "Daily/weekly traffic pattern at 22.7h local"
+          },
+          {
+            "name": "recentUtilization",
+            "value": 4.557508873404004e-06,
+            "contribution": -3.2602110877633095e-07,
+            "description": "Current load 0% (window average 0%)"
+          }
+        ],
+        "counterfactuals": []
+      }
+    },
+    {
+      "name": "candidate generation and unchanged-policy twin gate",
+      "status": "FAIL",
+      "reason": "required service/topology preconditions failed"
+    }
+  ],
+  "go_no_go": "NO_GO",
+  "preflight_finished_utc": "2026-12-09T17:12:07.886642+00:00",
+  "execution_authorized": false,
+  "checks_summary": {
+    "PASS": 10,
+    "FAIL": 3
+  },
+  "config_sha256": "fafe551b760234c98106f4fc9d62d66265f59f8c75a0ad9f0f771d9c99337e8c"
+}

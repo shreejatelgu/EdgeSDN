@@ -2,6 +2,7 @@ package com.edgesdn.prediction;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Data contract shared by every PredictionProvider. The same JSON shapes are used on the wire
@@ -43,6 +44,10 @@ public final class PredictionModels {
                               String fallbackReason, List<LinkForecast> forecasts) {
     }
 
-    public record ForecastCompletedEvent(ForecastRun run) {
+    public record ForecastCompletedEvent(ForecastRun run, String workloadProtocol, int parallelStreams,
+                                         String windowSize, Map<String, Double> experimentDemands) {
+        public ForecastCompletedEvent(ForecastRun run) {
+            this(run, "UDP", 1, "256K", Map.of());
+        }
     }
 }

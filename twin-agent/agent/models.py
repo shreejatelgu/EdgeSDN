@@ -71,7 +71,9 @@ class TwinRequest(BaseModel):
     traffic: List[TrafficFlow] = []
     probes: List[ProbePair] = []
     durationSec: int = Field(default=8, ge=3, le=30)
-    protocol: Literal["UDP"] = "UDP"
+    protocol: Literal["UDP", "TCP"] = "UDP"
+    parallelStreams: int = Field(default=1, ge=1, le=16)
+    windowSize: str = Field(default="256K", pattern=r"^[1-9][0-9]*(?:K|M)?$")
 
 
 class LiveProbeRequest(BaseModel):
@@ -82,5 +84,7 @@ class LiveProbeRequest(BaseModel):
 class LiveTrafficRequest(BaseModel):
     traffic: List[TrafficFlow]
     durationSec: int = Field(default=600, ge=5, le=3600)
-    protocol: Literal["UDP"] = "UDP"
+    protocol: Literal["UDP", "TCP"] = "UDP"
+    parallelStreams: int = Field(default=1, ge=1, le=16)
+    windowSize: str = Field(default="256K", pattern=r"^[1-9][0-9]*(?:K|M)?$")
     experimentId: Optional[str] = None

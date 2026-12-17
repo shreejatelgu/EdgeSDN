@@ -53,6 +53,9 @@ public class LiveKpiSample {
     @Column(name = "delivered_mbps")
     private Double deliveredMbps;
 
+    @Column(name = "tcp_retransmissions")
+    private Integer tcpRetransmissions;
+
     @Column(name = "workload_protocol", length = 8)
     private String workloadProtocol;
 

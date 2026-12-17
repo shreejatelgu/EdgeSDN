@@ -47,6 +47,12 @@ public class Recommendation {
     private String predictionSource;
     @Column(length = 40)
     private String predictionRunId;
+    @Column(name = "workload_protocol", length = 8)
+    private String workloadProtocol;
+    @Column(name = "workload_parallel_streams")
+    private Integer workloadParallelStreams;
+    @Column(name = "workload_window_size", length = 8)
+    private String workloadWindowSize;
     @Column(length = 4000)
     private String factualExplanation;
     @Column(length = 8000)
@@ -84,6 +90,8 @@ public class Recommendation {
     @Column(length = 1000)
     private String decisionComment;
     private Long approvedCandidateId;
+    @Column(name = "experiment_replay_count", nullable = false)
+    private int experimentReplayCount;
 
     // ---- enforcement
     private Long enforcementId;

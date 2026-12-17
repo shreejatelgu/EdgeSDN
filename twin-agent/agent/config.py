@@ -7,7 +7,7 @@ def _bool(name: str, default: str) -> bool:
 
 
 # Shared secret; must equal edge.agent.token in the Spring Boot application.yml.
-AGENT_TOKEN = os.environ.get("EDGE_AGENT_TOKEN", "change-me-agent-token")
+AGENT_TOKEN = os.environ.get("EDGE_AGENT_TOKEN", "agent-token")
 
 # OpenDaylight OpenFlow listener (usually on the same VM).
 CONTROLLER_IP = os.environ.get("EDGE_CONTROLLER_IP", "127.0.0.1")

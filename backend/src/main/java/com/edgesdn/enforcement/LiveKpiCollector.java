@@ -22,7 +22,8 @@ public class LiveKpiCollector {
 
     public record LiveKpi(Instant at, Double targetLinkUtil, Double maxLinkUtil, Double avgLatencyMs,
                           Double avgProbeLossPct, Double deliveredMbps, String workloadProtocol,
-                          Double offeredMbps, String experimentId, List<String> warnings) {
+                          Double offeredMbps, Integer tcpRetransmissions, String experimentId,
+                          List<String> warnings) {
     }
 
     private final TelemetryService telemetry;
@@ -66,6 +67,7 @@ public class LiveKpiCollector {
         }
         Double delivered = null;
         Double offered = null;
+        Integer tcpRetransmissions = null;
         String protocol = null;
         String experimentId = null;
         if (props.isExperimentMode()) {
@@ -73,6 +75,8 @@ public class LiveKpiCollector {
                 Map<String, Object> live = agent.liveTrafficStatus();
                 delivered = protectedDelivered(live, excludedClasses);
                 offered = number(live.get("offeredMbps"));
+                Double retransmissions = number(live.get("tcpRetransmissions"));
+                tcpRetransmissions = retransmissions == null ? null : retransmissions.intValue();
                 Object rawProtocol = live.get("protocol");
                 protocol = rawProtocol == null ? null : rawProtocol.toString();
                 Object rawExperimentId = live.get("experimentId");
@@ -83,7 +87,7 @@ public class LiveKpiCollector {
         }
         Instant at = Instant.now();
         LiveKpi sample = new LiveKpi(at, target, max, latency, loss, delivered, protocol, offered,
-                experimentId, warnings);
+                tcpRetransmissions, experimentId, warnings);
         if (enforcementId != null) {
             LiveKpiSample row = new LiveKpiSample();
             row.setEnforcementId(enforcementId);
@@ -98,6 +102,7 @@ public class LiveKpiCollector {
             row.setDeliveredMbps(delivered);
             row.setWorkloadProtocol(protocol);
             row.setOfferedMbps(offered);
+            row.setTcpRetransmissions(tcpRetransmissions);
             row.setSampledAt(at);
             samples.save(row);
         }

@@ -112,7 +112,8 @@ def live_probe(req: LiveProbeRequest):
 def live_traffic_start(req: LiveTrafficRequest):
     _live()
     try:
-        return state["traffic"].start(req.traffic, req.durationSec, req.experimentId)
+        return state["traffic"].start(req.traffic, req.durationSec, req.experimentId,
+                                      req.protocol, req.parallelStreams, req.windowSize)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -136,7 +137,8 @@ def twin_simulate(req: TwinRequest):
     with twin.lock:  # one simulation at a time
         try:
             twin.load_rules(req.flows, req.meters)
-            return run_measurement(twin, req.traffic, req.probes, req.durationSec, config.TWIN_PORT_BASE)
+            return run_measurement(twin, req.traffic, req.probes, req.durationSec, config.TWIN_PORT_BASE,
+                                   req.protocol, req.parallelStreams, req.windowSize)
         except ValueError as e:
             raise HTTPException(status_code=400, detail=str(e))
         except RuntimeError as e:

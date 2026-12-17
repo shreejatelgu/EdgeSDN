@@ -3,7 +3,7 @@ export const ENV = {
   uiUrl: process.env.EDGE_UI_URL ?? 'http://localhost:4200',
   backendUrl: process.env.EDGE_BACKEND_URL ?? 'http://localhost:8080',
   agentUrl: process.env.EDGE_AGENT_URL ?? 'http://192.168.56.101:8000',
-  agentToken: process.env.EDGE_AGENT_TOKEN ?? 'change-me-agent-token',
+  agentToken: process.env.EDGE_AGENT_TOKEN ?? 'agent-token',
   mlUrl: process.env.EDGE_ML_URL ?? 'http://localhost:8001',
   mlApiKey: process.env.EDGE_ML_API_KEY ?? '',
   admin: {

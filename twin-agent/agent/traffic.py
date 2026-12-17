@@ -1,4 +1,4 @@
-"""Traffic generation (iperf2 UDP) and measurement (ping, interface counters) inside Mininet hosts."""
+"""Traffic generation (iperf2 UDP/TCP) and measurement inside Mininet hosts."""
 import logging
 import os
 import re
@@ -16,8 +16,16 @@ log = logging.getLogger("edge.traffic")
 
 # iperf2 UDP report, e.g. "... 9.54 MBytes  10.0 Mbits/sec   0.021 ms    0/ 6803 (0%)"
 IPERF_RE = re.compile(r"([\d.]+)\s+([KMG]?)bits/sec\s+[\d.]+\s+ms\s+(-?\d+)\s*/\s*(\d+)\s+\(([\d.eE+-]+)%\)")
+IPERF_TCP_RE = re.compile(
+    r"^\s*\[\s*(?P<stream>SUM|\d+)\]\s+"
+    r"(?P<start>[\d.]+)-(?P<end>[\d.]+)\s+sec\s+"
+    r"[\d.]+\s+[KMG]?Bytes\s+(?P<rate>[\d.]+)\s+"
+    r"(?P<unit>[KMG]?)bits/sec(?:\s+(?P<retrans>\d+))?",
+    re.MULTILINE,
+)
 RTT_RE = re.compile(r"=\s*[\d.]+/([\d.]+)/[\d.]+/[\d.]+\s*ms")
 LOSS_RE = re.compile(r"([\d.]+)% packet loss")
+SS_RETRANS_RE = re.compile(r"\bretrans:\s*\d+\s*/\s*(\d+)")
 UNIT = {"": 1e-6, "K": 1e-3, "M": 1.0, "G": 1000.0}
 
 
@@ -37,6 +45,33 @@ def parse_iperf(text: str):
     mbps = float(last.group(1)) * UNIT.get(last.group(2), 1.0)
     loss = max(0.0, min(100.0, float(last.group(5))))
     return round(mbps, 3), round(loss, 2)
+
+
+def parse_iperf_tcp(text: str):
+    """Return aggregate goodput Mbps and retransmissions from the latest iperf2 TCP report."""
+    rows = list(IPERF_TCP_RE.finditer(text or ""))
+    if not rows:
+        return None, None
+    summaries = [row for row in rows if row.group("stream") == "SUM"]
+    if summaries:
+        selected = summaries[-1]
+        goodput = float(selected.group("rate")) * UNIT[selected.group("unit")]
+        retransmissions = selected.group("retrans")
+        return round(goodput, 3), int(retransmissions) if retransmissions is not None else None
+
+    latest = {}
+    for row in rows:
+        latest[row.group("stream")] = row
+    goodput = sum(float(row.group("rate")) * UNIT[row.group("unit")] for row in latest.values())
+    retransmissions = [int(row.group("retrans")) for row in latest.values()
+                       if row.group("retrans") is not None]
+    return round(goodput, 3), sum(retransmissions) if retransmissions else None
+
+
+def parse_ss_tcp_retransmissions(text: str):
+    """Return Linux ss' cumulative retransmission count for the selected TCP sockets."""
+    values = [int(value) for value in SS_RETRANS_RE.findall(text or "")]
+    return sum(values) if values else None
 
 
 def parse_ping(text: str):
@@ -65,21 +100,28 @@ def _terminate(procs) -> None:
                 pass
 
 
-def run_measurement(netw, flows: List[TrafficFlow], probes: List[ProbePair], duration: int, port_base: int) -> dict:
-    """Runs all UDP streams concurrently for `duration` s, pings each probe pair under load and measures
-    per-link utilisation from interface counters over the steady-state window."""
+def run_measurement(netw, flows: List[TrafficFlow], probes: List[ProbePair], duration: int, port_base: int,
+                    protocol: str = "UDP", parallel_streams: int = 1, window_size: str = "256K") -> dict:
+    """Run the registered workload while collecting per-link counters and under-load ping probes."""
     if len(flows) > config.MAX_FLOWS:
         raise ValueError(f"too many flows ({len(flows)} > {config.MAX_FLOWS})")
+    if protocol not in {"UDP", "TCP"}:
+        raise ValueError(f"unsupported traffic protocol: {protocol}")
+    if not 1 <= parallel_streams <= 16 or not re.fullmatch(r"[1-9][0-9]*(?:K|M)?", window_size):
+        raise ValueError("invalid TCP parallel-stream or window-size setting")
     workdir = tempfile.mkdtemp(prefix="edge_twin_")
-    servers, clients, pings, logs, client_log_paths = [], [], [], [], []
+    servers, clients, pings, logs, client_log_paths, tcp_retransmissions = [], [], [], [], [], []
     warnings: List[str] = []
     try:
-        # 1. iperf servers (one port per stream so each stream gets its own report)
+        # 1. One server port per traffic flow; TCP may open multiple parallel streams per port.
         for i, f in enumerate(flows):
             port = port_base + i
             fh = open(os.path.join(workdir, f"srv_{port}.log"), "w")
             logs.append(fh)
-            server_cmd = ["stdbuf", "-oL", config.IPERF, "-u", "-s", "-p", str(port)]
+            server_cmd = ["stdbuf", "-oL", config.IPERF]
+            if protocol == "UDP":
+                server_cmd.append("-u")
+            server_cmd.extend(["-s", "-p", str(port)])
             servers.append(netw.host(f.dst).popen(
                 server_cmd,
                 stdout=fh, stderr=subprocess.STDOUT))
@@ -90,8 +132,13 @@ def run_measurement(netw, flows: List[TrafficFlow], probes: List[ProbePair], dur
         for i, f in enumerate(flows):
             port = port_base + i
             dst_ip = netw.host(f.dst).IP()
-            client_cmd = ["stdbuf", "-oL", config.IPERF, "-u", "-b", f"{f.rateMbps:.2f}M", "-l", "1400"]
-            client_cmd.extend(["-c", dst_ip, "-p", str(port), "-t", str(duration)])
+            client_cmd = ["stdbuf", "-oL", config.IPERF]
+            if protocol == "UDP":
+                client_cmd.extend(["-u", "-b", f"{f.rateMbps:.2f}M", "-l", "1400"])
+            else:
+                client_cmd.extend(["-P", str(parallel_streams), "-w", window_size,
+                                   "-b", f"{f.rateMbps / parallel_streams:.2f}M"])
+            client_cmd.extend(["-i", "1", "-c", dst_ip, "-p", str(port), "-t", str(duration)])
             client_log = open(os.path.join(workdir, f"cli_{port}.log"), "w")
             logs.append(client_log)
             client_log_paths.append(client_log.name)
@@ -106,6 +153,11 @@ def run_measurement(netw, flows: List[TrafficFlow], probes: List[ProbePair], dur
                 ["ping", "-c", str(ping_count), "-i", "0.2", "-W", "1", "-q", netw.host(p.dst).IP()],
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)))
         time.sleep(max(1.0, t_start + duration - 1.0 - time.time()))
+        if protocol == "TCP":
+            for i, f in enumerate(flows):
+                dst_ip = netw.host(f.dst).IP()
+                socket_stats = netw.host(f.src).cmd(f"ss -tin dst {dst_ip} dport = :{port_base + i}")
+                tcp_retransmissions.append(parse_ss_tcp_retransmissions(socket_stats))
         c1, t1 = netw.port_counters(), time.time()
 
         # 4. collect
@@ -141,23 +193,39 @@ def run_measurement(netw, flows: List[TrafficFlow], probes: List[ProbePair], dur
                 srv = fh.read()
         except OSError:
             srv = ""
-        delivered, loss = parse_iperf(srv)
+        delivered, loss = (parse_iperf(srv) if protocol == "UDP" else (None, None))
+        retransmissions = tcp_retransmissions[i] if i < len(tcp_retransmissions) else None
+        if protocol == "TCP":
+            delivered, server_retransmissions = parse_iperf_tcp(srv)
+            if server_retransmissions is not None:
+                retransmissions = server_retransmissions
         if delivered is None:
             try:
-                delivered, loss = parse_iperf(open(client_log_paths[i], "r", errors="replace").read())
+                with open(client_log_paths[i], "r", errors="replace") as client_log:
+                    client_report = client_log.read()
+                if protocol == "UDP":
+                    delivered, loss = parse_iperf(client_report)
+                else:
+                    delivered, client_retransmissions = parse_iperf_tcp(client_report)
+                    if client_retransmissions is not None:
+                        retransmissions = client_retransmissions
             except OSError:
                 delivered, loss = None, None
         if delivered is None:
             warnings.append(f"no iperf report for {f.src}->{f.dst} (port {port})")
+        if protocol == "TCP" and retransmissions is None:
+            warnings.append(f"no TCP retransmission report for {f.src}->{f.dst} (port {port})")
         flow_results.append(dict(tag=f.tag, src=f.src, dst=f.dst, offeredMbps=f.rateMbps,
-                                 deliveredMbps=delivered, lossPct=loss))
+                                 deliveredMbps=delivered, lossPct=loss,
+                                 tcpRetransmissions=retransmissions))
     shutil.rmtree(workdir, ignore_errors=True)
 
     dt = t1 - t0
     links = netw.link_utilization(c0, c1, dt)
     return dict(linkUtilization=links,
                 maxLinkUtilization=max(links.values()) if links else 0.0,
-                flows=flow_results, probes=probe_results, warnings=warnings, measuredSec=round(dt, 2))
+                flows=flow_results, probes=probe_results, warnings=warnings, measuredSec=round(dt, 2),
+                protocol=protocol)
 
 
 def probe_pairs(netw, pairs: List[ProbePair], count: int) -> List[dict]:
@@ -193,14 +261,22 @@ class LiveTraffic:
         self.started_at: Optional[float] = None
         self.duration = 0
         self.experiment_id: Optional[str] = None
+        self.protocol = "UDP"
+        self.parallel_streams = 1
+        self.window_size = "256K"
         self.workdir: Optional[str] = None
         self.log_handles = []
         self.client_logs = []
         self._timer: Optional[threading.Timer] = None
 
-    def start(self, flows: List[TrafficFlow], duration: int, experiment_id: Optional[str] = None) -> dict:
+    def start(self, flows: List[TrafficFlow], duration: int, experiment_id: Optional[str] = None,
+              protocol: str = "UDP", parallel_streams: int = 1, window_size: str = "256K") -> dict:
         if len(flows) > config.MAX_FLOWS:
             raise ValueError("too many flows")
+        if protocol not in {"UDP", "TCP"}:
+            raise ValueError(f"unsupported traffic protocol: {protocol}")
+        if not 1 <= parallel_streams <= 16 or not re.fullmatch(r"[1-9][0-9]*(?:K|M)?", window_size):
+            raise ValueError("invalid TCP parallel-stream or window-size setting")
         self.stop()
         with self.lock:
             procs = []
@@ -208,7 +284,10 @@ class LiveTraffic:
                 self.workdir = tempfile.mkdtemp(prefix="edge_live_")
                 for i, f in enumerate(flows):
                     port = config.LIVE_PORT_BASE + i
-                    server_cmd = ["stdbuf", "-oL", config.IPERF, "-u", "-s", "-p", str(port)]
+                    server_cmd = ["stdbuf", "-oL", config.IPERF]
+                    if protocol == "UDP":
+                        server_cmd.append("-u")
+                    server_cmd.extend(["-s", "-p", str(port)])
                     srv_log = open(os.path.join(self.workdir, f"srv_{port}.log"), "w")
                     self.log_handles.append(srv_log)
                     procs.append(self.netw.host(f.dst).popen(
@@ -216,8 +295,13 @@ class LiveTraffic:
                 time.sleep(0.3)
                 for i, f in enumerate(flows):
                     port = config.LIVE_PORT_BASE + i
-                    client_cmd = ["stdbuf", "-oL", config.IPERF, "-u", "-b",
-                                  f"{f.rateMbps:.2f}M", "-l", "1400", "-i", "1"]
+                    client_cmd = ["stdbuf", "-oL", config.IPERF]
+                    if protocol == "UDP":
+                        client_cmd.extend(["-u", "-b", f"{f.rateMbps:.2f}M", "-l", "1400"])
+                    else:
+                        client_cmd.extend(["-P", str(parallel_streams), "-w", window_size,
+                                           "-b", f"{f.rateMbps / parallel_streams:.2f}M"])
+                    client_cmd.extend(["-i", "1"])
                     client_cmd.extend(["-c", self.netw.host(f.dst).IP(), "-p", str(port), "-t", str(duration)])
                     client_log = open(os.path.join(self.workdir, f"cli_{port}.log"), "w")
                     self.log_handles.append(client_log)
@@ -242,6 +326,9 @@ class LiveTraffic:
             self.started_at = time.time()
             self.duration = duration
             self.experiment_id = experiment_id
+            self.protocol = protocol
+            self.parallel_streams = parallel_streams
+            self.window_size = window_size
             self._timer = threading.Timer(duration + 5, self.stop)
             self._timer.daemon = True
             self._timer.start()
@@ -267,6 +354,9 @@ class LiveTraffic:
             self.flows = []
             self.started_at = None
             self.experiment_id = None
+            self.protocol = "UDP"
+            self.parallel_streams = 1
+            self.window_size = "256K"
         return self.status()
 
     def status(self) -> dict:
@@ -274,13 +364,25 @@ class LiveTraffic:
         rates = []
         delivered_by_class = {}
         offered_by_class = {}
+        retransmissions = []
         for i, path in enumerate(self.client_logs):
             try:
                 with open(path, "r", errors="replace") as fh:
                     report = fh.read()
             except OSError:
                 continue
-            delivered, _ = parse_iperf(report)
+            if self.protocol == "UDP":
+                delivered, _ = parse_iperf(report)
+            else:
+                delivered, _ = parse_iperf_tcp(report)
+                if i < len(self.flows):
+                    flow = self.flows[i]
+                    dst_ip = self.netw.host(flow.dst).IP()
+                    socket_stats = self.netw.host(flow.src).cmd(
+                        f"ss -tin dst {dst_ip} dport = :{config.LIVE_PORT_BASE + i}")
+                    retrans = parse_ss_tcp_retransmissions(socket_stats)
+                    if retrans is not None:
+                        retransmissions.append(retrans)
             if delivered is not None:
                 rates.append(delivered)
                 tag = self.flows[i].tag if i < len(self.flows) else ""
@@ -293,5 +395,7 @@ class LiveTraffic:
                     deliveredMbps=round(sum(rates), 3) if rates else None,
                     deliveredByClass={k: round(v, 3) for k, v in delivered_by_class.items()},
                     offeredByClass=offered_by_class,
-                    experimentId=self.experiment_id, protocol="UDP",
+                    experimentId=self.experiment_id, protocol=self.protocol,
+                    tcpRetransmissions=sum(retransmissions) if retransmissions else None,
+                    parallelStreams=self.parallel_streams, windowSize=self.window_size,
                     remainingSec=max(0, int(self.started_at + self.duration - time.time())) if running else 0)

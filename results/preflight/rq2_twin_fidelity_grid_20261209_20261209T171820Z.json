@@ -1,0 +1,2573 @@
+{
+  "experiment": "rq2_twin_fidelity_grid",
+  "experiment_id": "rq2_twin_fidelity_grid_20261209",
+  "phase": "2B",
+  "preflight_started_utc": "2026-12-09T17:18:18.929949+00:00",
+  "live_traffic_started": false,
+  "production_policy_changed": false,
+  "checks": [
+    {
+      "name": "ADMIN authentication and experiment mode",
+      "status": "PASS",
+      "evidence": {
+        "experimentMode": true,
+        "role": "ADMIN"
+      }
+    },
+    {
+      "name": "unchanged manual recommendation policy",
+      "status": "PASS",
+      "evidence": {
+        "id": 1,
+        "approvalMode": "MANUAL",
+        "weightImprovement": 0.5,
+        "weightConfidence": 0.2,
+        "weightRisk": 0.3,
+        "congestionUtilThreshold": 0.8,
+        "congestionRiskThreshold": 0.5,
+        "minImprovement": 0.05,
+        "maxCandidates": 3,
+        "rateLimitFraction": 0.6,
+        "autoMaxRisk": 0.25,
+        "autoMinScore": 0.35,
+        "autoMinConfidence": 0.6,
+        "autoAllowedActions": "REROUTE",
+        "autoMaxPerHour": 3,
+        "recommendationTtlMinutes": 15,
+        "monitorWindowSec": 180,
+        "rollbackUtilIncreasePct": 15.0,
+        "rollbackLatencyIncreasePct": 50.0,
+        "rollbackLossPct": 5.0,
+        "updatedAt": "2026-11-29T09:46:11.342731Z",
+        "updatedBy": "admin"
+      }
+    },
+    {
+      "name": "ML service health and trained-model identity",
+      "status": "PASS",
+      "evidence": {
+        "active_provider": "ML",
+        "reachable": true,
+        "model_version": "lstm-20261015-1450",
+        "model_type": "LstmForecaster",
+        "is_trained_model": true
+      }
+    },
+    {
+      "name": "baseline topology loaded",
+      "status": "PASS",
+      "evidence": {
+        "loaded": true,
+        "switch_count": 12,
+        "link_count": 15,
+        "group_count": 6,
+        "target_link_id": "c1-d4"
+      }
+    },
+    {
+      "name": "ODL, live network, and twin health",
+      "status": "PASS",
+      "evidence": {
+        "odl_reachable": true,
+        "connected_switches": 12,
+        "agent_status": "UP",
+        "live_up": true,
+        "twin_up": true
+      }
+    },
+    {
+      "name": "fresh ODL baseline telemetry",
+      "status": "FAIL",
+      "reason": "telemetry source/staleness invalid: ODL, stale=True"
+    },
+    {
+      "name": "no active enforcement or live workload",
+      "status": "PASS",
+      "evidence": {
+        "enforcements": [],
+        "live_traffic": {
+          "running": false,
+          "streams": 0,
+          "offeredMbps": 0,
+          "deliveredMbps": null,
+          "deliveredByClass": {},
+          "offeredByClass": {},
+          "experimentId": null,
+          "protocol": "UDP",
+          "tcpRetransmissions": null,
+          "parallelStreams": 1,
+          "windowSize": "256K",
+          "remainingSec": 0
+        }
+      }
+    },
+    {
+      "name": "twin-agent credentials and topology match",
+      "status": "PASS",
+      "evidence": {
+        "agent_version": "1.0.0",
+        "twin": true,
+        "topology_matches": true
+      }
+    },
+    {
+      "name": "selected topology link has an alternate workload route",
+      "status": "PASS",
+      "evidence": {
+        "target_link_id": "c1-d4",
+        "traffic_class_id": "LAB",
+        "baseline_path": [
+          "a6",
+          "d4",
+          "c1",
+          "d1",
+          "a2"
+        ],
+        "reroute_path": [
+          "a6",
+          "d4",
+          "c2",
+          "d1",
+          "a2"
+        ],
+        "demand_mbps": 25.0,
+        "traffic_flow_count": 14,
+        "target_class_flow_count": 3,
+        "traffic_offered_mbps": 28.98,
+        "candidate_type": "REROUTE",
+        "candidate_policy_eligible_by_topology": true
+      }
+    },
+    {
+      "name": "traffic class is eligible for registered actions",
+      "status": "PASS",
+      "evidence": {
+        "baseline_flows": [
+          {
+            "id": "edge-goto-c1",
+            "switchName": "c1",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-c2",
+            "switchName": "c2",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-d1",
+            "switchName": "d1",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-d2",
+            "switchName": "d2",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-d3",
+            "switchName": "d3",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-d4",
+            "switchName": "d4",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-a1",
+            "switchName": "a1",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-a2",
+            "switchName": "a2",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-a3",
+            "switchName": "a3",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-a4",
+            "switchName": "a4",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-a5",
+            "switchName": "a5",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-goto-a6",
+            "switchName": "a6",
+            "table": 0,
+            "priority": 1,
+            "match": {},
+            "gotoTable": 1
+          },
+          {
+            "id": "edge-base-c1-h1n1",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-c2-h1n1",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-d1-h1n1",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d2-h1n1",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h1n1",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h1n1",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h1n1",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-a2-h1n1",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h1n1",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h1n1",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h1n1",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h1n1",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h1n2",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-c2-h1n2",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-d1-h1n2",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d2-h1n2",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h1n2",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h1n2",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h1n2",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-a2-h1n2",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h1n2",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h1n2",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h1n2",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h1n2",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h1n3",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-c2-h1n3",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-d1-h1n3",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d2-h1n3",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h1n3",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h1n3",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h1n3",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-a2-h1n3",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h1n3",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h1n3",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h1n3",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h1n3",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h1n4",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-c2-h1n4",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-d1-h1n4",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d2-h1n4",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h1n4",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h1n4",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h1n4",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 5
+          },
+          {
+            "id": "edge-base-a2-h1n4",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h1n4",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h1n4",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h1n4",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h1n4",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.1.4/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h2n1",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-c2-h2n1",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-d1-h2n1",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-d2-h2n1",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h2n1",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h2n1",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h2n1",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h2n1",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-a3-h2n1",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h2n1",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h2n1",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h2n1",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h2n2",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-c2-h2n2",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-d1-h2n2",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-d2-h2n2",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h2n2",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h2n2",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h2n2",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h2n2",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-a3-h2n2",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h2n2",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h2n2",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h2n2",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h2n3",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-c2-h2n3",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-d1-h2n3",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-d2-h2n3",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h2n3",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h2n3",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h2n3",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h2n3",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-a3-h2n3",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h2n3",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h2n3",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h2n3",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.2.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h3n1",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-c2-h3n1",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d1-h3n1",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h3n1",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d3-h3n1",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h3n1",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h3n1",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h3n1",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h3n1",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-a4-h3n1",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h3n1",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h3n1",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h3n2",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-c2-h3n2",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d1-h3n2",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h3n2",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d3-h3n2",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h3n2",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h3n2",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h3n2",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h3n2",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-a4-h3n2",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h3n2",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h3n2",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h3n3",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-c2-h3n3",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d1-h3n3",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h3n3",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d3-h3n3",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h3n3",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h3n3",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h3n3",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h3n3",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-a4-h3n3",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h3n3",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h3n3",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.3.3/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h4n1",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-c2-h4n1",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d1-h4n1",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h4n1",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-d3-h4n1",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h4n1",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h4n1",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h4n1",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h4n1",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h4n1",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-a5-h4n1",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h4n1",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h4n2",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-c2-h4n2",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d1-h4n2",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h4n2",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-d3-h4n2",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h4n2",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h4n2",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h4n2",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h4n2",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h4n2",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-a5-h4n2",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h4n2",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.4.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h5n1",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-c2-h5n1",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-d1-h5n1",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h5n1",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h5n1",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d4-h5n1",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h5n1",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h5n1",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h5n1",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h5n1",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h5n1",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-a6-h5n1",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h5n2",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-c2-h5n2",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 4
+          },
+          {
+            "id": "edge-base-d1-h5n2",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h5n2",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h5n2",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-d4-h5n2",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a1-h5n2",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h5n2",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h5n2",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h5n2",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h5n2",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-a6-h5n2",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.5.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-c1-h10n1",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 5
+          },
+          {
+            "id": "edge-base-c2-h10n1",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 5
+          },
+          {
+            "id": "edge-base-d1-h10n1",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h10n1",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h10n1",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h10n1",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-a1-h10n1",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h10n1",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h10n1",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h10n1",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h10n1",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h10n1",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.1/32"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-base-c1-h10n2",
+            "switchName": "c1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 5
+          },
+          {
+            "id": "edge-base-c2-h10n2",
+            "switchName": "c2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 5
+          },
+          {
+            "id": "edge-base-d1-h10n2",
+            "switchName": "d1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d2-h10n2",
+            "switchName": "d2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d3-h10n2",
+            "switchName": "d3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-d4-h10n2",
+            "switchName": "d4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 3
+          },
+          {
+            "id": "edge-base-a1-h10n2",
+            "switchName": "a1",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a2-h10n2",
+            "switchName": "a2",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a3-h10n2",
+            "switchName": "a3",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a4-h10n2",
+            "switchName": "a4",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a5-h10n2",
+            "switchName": "a5",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-base-a6-h10n2",
+            "switchName": "a6",
+            "table": 1,
+            "priority": 100,
+            "match": {
+              "ethType": 2048,
+              "ipv4Dst": "10.0.10.2/32"
+            },
+            "outputPort": 3
+          }
+        ],
+        "candidate_flows": [
+          {
+            "id": "edge-preflight-a6",
+            "switchName": "a6",
+            "table": 0,
+            "priority": 200,
+            "match": {
+              "ethType": 2048,
+              "ipv4Src": "10.0.10.0/24",
+              "ipv4Dst": "10.0.2.0/24"
+            },
+            "outputPort": 1
+          },
+          {
+            "id": "edge-preflight-d4",
+            "switchName": "d4",
+            "table": 0,
+            "priority": 200,
+            "match": {
+              "ethType": 2048,
+              "ipv4Src": "10.0.10.0/24",
+              "ipv4Dst": "10.0.2.0/24"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-preflight-c2",
+            "switchName": "c2",
+            "table": 0,
+            "priority": 200,
+            "match": {
+              "ethType": 2048,
+              "ipv4Src": "10.0.10.0/24",
+              "ipv4Dst": "10.0.2.0/24"
+            },
+            "outputPort": 2
+          },
+          {
+            "id": "edge-preflight-d1",
+            "switchName": "d1",
+            "table": 0,
+            "priority": 200,
+            "match": {
+              "ethType": 2048,
+              "ipv4Src": "10.0.10.0/24",
+              "ipv4Dst": "10.0.2.0/24"
+            },
+            "outputPort": 4
+          }
+        ],
+        "traffic": [
+          {
+            "tag": "EXAM_HALL",
+            "src": "h10n1",
+            "dst": "h1n1",
+            "rateMbps": 0.25
+          },
+          {
+            "tag": "EXAM_HALL",
+            "src": "h10n2",
+            "dst": "h1n2",
+            "rateMbps": 0.25
+          },
+          {
+            "tag": "EXAM_HALL",
+            "src": "h10n1",
+            "dst": "h1n3",
+            "rateMbps": 0.25
+          },
+          {
+            "tag": "EXAM_HALL",
+            "src": "h10n2",
+            "dst": "h1n4",
+            "rateMbps": 0.25
+          },
+          {
+            "tag": "LAB",
+            "src": "h10n1",
+            "dst": "h2n1",
+            "rateMbps": 8.33
+          },
+          {
+            "tag": "LAB",
+            "src": "h10n2",
+            "dst": "h2n2",
+            "rateMbps": 8.33
+          },
+          {
+            "tag": "LAB",
+            "src": "h10n1",
+            "dst": "h2n3",
+            "rateMbps": 8.33
+          },
+          {
+            "tag": "HOSTEL",
+            "src": "h10n2",
+            "dst": "h3n1",
+            "rateMbps": 0.33
+          },
+          {
+            "tag": "HOSTEL",
+            "src": "h10n1",
+            "dst": "h3n2",
+            "rateMbps": 0.33
+          },
+          {
+            "tag": "HOSTEL",
+            "src": "h10n2",
+            "dst": "h3n3",
+            "rateMbps": 0.33
+          },
+          {
+            "tag": "ADMIN",
+            "src": "h10n1",
+            "dst": "h4n1",
+            "rateMbps": 0.5
+          },
+          {
+            "tag": "ADMIN",
+            "src": "h10n2",
+            "dst": "h4n2",
+            "rateMbps": 0.5
+          },
+          {
+            "tag": "LIBRARY",
+            "src": "h10n1",
+            "dst": "h5n1",
+            "rateMbps": 0.5
+          },
+          {
+            "tag": "LIBRARY",
+            "src": "h10n2",
+            "dst": "h5n2",
+            "rateMbps": 0.5
+          }
+        ],
+        "probes": [
+          {
+            "tag": "EXAM_HALL",
+            "src": "h10n1",
+            "dst": "h1n1"
+          },
+          {
+            "tag": "LAB",
+            "src": "h10n1",
+            "dst": "h2n1"
+          },
+          {
+            "tag": "HOSTEL",
+            "src": "h10n1",
+            "dst": "h3n1"
+          },
+          {
+            "tag": "ADMIN",
+            "src": "h10n1",
+            "dst": "h4n1"
+          },
+          {
+            "tag": "LIBRARY",
+            "src": "h10n1",
+            "dst": "h5n1"
+          }
+        ],
+        "evidence": {
+          "target_link_id": "c1-d4",
+          "traffic_class_id": "LAB",
+          "baseline_path": [
+            "a6",
+            "d4",
+            "c1",
+            "d1",
+            "a2"
+          ],
+          "reroute_path": [
+            "a6",
+            "d4",
+            "c2",
+            "d1",
+            "a2"
+          ],
+          "demand_mbps": 25.0,
+          "traffic_flow_count": 14,
+          "target_class_flow_count": 3,
+          "traffic_offered_mbps": 28.98,
+          "candidate_type": "REROUTE",
+          "candidate_policy_eligible_by_topology": true
+        },
+        "traffic_class_priority": "MEDIUM",
+        "eligible_actions": [
+          "REROUTE",
+          "RATE_LIMIT"
+        ]
+      }
+    },
+    {
+      "name": "fresh ML prediction-source identity",
+      "status": "FAIL",
+      "reason": "RuntimeError: no persisted forecast is available"
+    },
+    {
+      "name": "fresh ML forecast covers selected link",
+      "status": "FAIL",
+      "reason": "fresh ML forecast was not verified"
+    },
+    {
+      "name": "candidate generation and unchanged-policy twin gate",
+      "status": "FAIL",
+      "reason": "required service/topology preconditions failed"
+    }
+  ],
+  "go_no_go": "NO_GO",
+  "preflight_finished_utc": "2026-12-09T17:18:20.465215+00:00",
+  "execution_authorized": false,
+  "checks_summary": {
+    "PASS": 9,
+    "FAIL": 4
+  },
+  "config_sha256": "fafe551b760234c98106f4fc9d62d66265f59f8c75a0ad9f0f771d9c99337e8c"
+}

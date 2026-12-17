@@ -2,6 +2,7 @@ package com.edgesdn.recommendation;
 
 import com.edgesdn.audit.AuditService;
 import com.edgesdn.audit.AuditType;
+import com.edgesdn.common.Exceptions.ConflictException;
 import com.edgesdn.common.Exceptions.NotFoundException;
 import com.edgesdn.common.JsonCodec;
 import com.edgesdn.enforcement.EnforcementRepository;
@@ -99,6 +100,9 @@ public class RecommendationService {
             r.setConfidence(f.confidence());
             r.setPredictionSource(JsonCodec.truncate(f.source(), 80));
             r.setPredictionRunId(event.run().runId());
+            r.setWorkloadProtocol(event.workloadProtocol());
+            r.setWorkloadParallelStreams(event.parallelStreams());
+            r.setWorkloadWindowSize(event.windowSize());
             r.setFactualExplanation(JsonCodec.truncate(explanations.factual(f), 4000));
             r.setPredictionFactorsJson(JsonCodec.truncate(json.write(f.factors()), 8000));
             r.setPredictionCounterfactualsJson(JsonCodec.truncate(json.write(f.counterfactuals()), 4000));
@@ -109,7 +113,8 @@ public class RecommendationService {
                 String.format("Action required: %s predicted at %.0f%% in %d min; simulating candidates in the twin",
                         f.linkId(), f.predictedUtilization() * 100, f.horizonMinutes()), null);
         log.info("Recommendation {} created for link {}", r.getId(), f.linkId());
-        pipeline.run(r.getId(), f);
+        pipeline.run(r.getId(), f, event.workloadProtocol(), event.parallelStreams(), event.windowSize(),
+                event.experimentDemands());
     }
 
     public List<Recommendation> list(RecommendationStatus status) {
@@ -119,6 +124,48 @@ public class RecommendationService {
     public RecommendationView view(long id) {
         Recommendation r = recs.findById(id).orElseThrow(() -> new NotFoundException("Recommendation " + id + " not found"));
         return new RecommendationView(r, cands.findByRecommendationIdOrderByRankNoAsc(id));
+    }
+
+    public Recommendation rearmForCandidateReplay(long id, String actor) {
+        Recommendation recommendation = recs.findById(id)
+                .orElseThrow(() -> new NotFoundException("Recommendation " + id + " not found"));
+        if (recommendation.getStatus() != RecommendationStatus.REVERTED
+                || recommendation.getEnforcementId() == null
+                || !"MANUAL".equals(recommendation.getApprovalMode())) {
+            throw new ConflictException("Only a manually approved, reverted recommendation can be replayed");
+        }
+        if (enforcements.existsByStatusIn(EnforcementStatus.ACTIVE)) {
+            throw new ConflictException("Candidate replay requires all prior enforcement rules to be reverted");
+        }
+        var priorEnforcement = enforcements.findById(recommendation.getEnforcementId())
+                .orElseThrow(() -> new ConflictException("The prior enforcement record is unavailable"));
+        if (priorEnforcement.getStatus() != EnforcementStatus.REVERTED
+                || !java.util.Objects.equals(recommendation.getId(), priorEnforcement.getRecommendationId())
+                || !java.util.Objects.equals(recommendation.getApprovedCandidateId(),
+                priorEnforcement.getCandidateId())) {
+            throw new ConflictException("The prior candidate enforcement is not confirmed reverted");
+        }
+        List<RecommendationCandidate> candidates = cands.findByRecommendationIdOrderByRankNoAsc(id).stream()
+                .filter(candidate -> candidate.getStatus() == CandidateStatus.SELECTABLE).toList();
+        if (candidates.size() < 2 || recommendation.getExperimentReplayCount() >= candidates.size() - 1) {
+            throw new ConflictException("No additional selectable candidate replay is available");
+        }
+        Instant now = Instant.now();
+        recommendation.setStatus(RecommendationStatus.PENDING_APPROVAL);
+        recommendation.setEnforcementId(null);
+        recommendation.setApprovedCandidateId(null);
+        recommendation.setDecidedBy(null);
+        recommendation.setDecidedAt(null);
+        recommendation.setDecisionComment(null);
+        recommendation.setExpiresAt(now.plus(java.time.Duration.ofMinutes(policies.get().getRecommendationTtlMinutes())));
+        recommendation.setUpdatedAt(now);
+        recommendation.setExperimentReplayCount(recommendation.getExperimentReplayCount() + 1);
+        Recommendation rearmed = recs.save(recommendation);
+        audit.record(AuditType.EXPERIMENT_CANDIDATE_REARMED, actor, id, priorEnforcement.getId(),
+                "Experiment-mode replay re-armed a reverted recommendation for another twin-selectable candidate",
+                java.util.Map.of("replayCount", rearmed.getExperimentReplayCount(),
+                        "selectableCandidateCount", candidates.size()));
+        return rearmed;
     }
 
     public List<Recommendation> open() {

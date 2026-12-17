@@ -34,7 +34,7 @@ public class EdgeProperties {
     @Data
     public static class Agent {
         private String baseUrl = "http://192.168.56.101:8000";
-        private String token = "change-me-agent-token";
+        private String token = "agent-token";
         private int connectTimeoutMs = 3000;
         private int readTimeoutMs = 120000;
     }

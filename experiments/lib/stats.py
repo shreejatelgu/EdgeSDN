@@ -12,9 +12,13 @@ def describe(values):
         raise ValueError("at least one finite observation is required")
     mean = float(np.mean(x))
     sd = float(np.std(x, ddof=1)) if len(x) > 1 else 0.0
-    half = float(stats.t.ppf(0.975, len(x) - 1) * sd / np.sqrt(len(x))) if len(x) > 1 else float("nan")
+    if len(x) == 1:
+        ci95_low = ci95_high = None
+    else:
+        half = float(stats.t.ppf(0.975, len(x) - 1) * sd / np.sqrt(len(x)))
+        ci95_low, ci95_high = mean - half, mean + half
     return {"n": int(len(x)), "mean": mean, "std": sd,
-            "ci95_low": mean - half, "ci95_high": mean + half}
+            "ci95_low": ci95_low, "ci95_high": ci95_high}
 
 
 def holm_correction(p_values):
@@ -52,12 +56,18 @@ def paired_wilcoxon(left, right):
 
 def spearman_correlation(x, y):
     a, b = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
-    if a.shape != b.shape:
-        raise ValueError("Spearman inputs must have equal shapes")
+    if a.shape != b.shape or a.ndim != 1:
+        raise ValueError("Spearman inputs must be equally sized one-dimensional arrays")
     valid = np.isfinite(a) & np.isfinite(b)
-    result = stats.spearmanr(a, b, nan_policy="omit")
-    return {"n": int(valid.sum()),
-            "rho": float(result.statistic), "p_value": float(result.pvalue)}
+    a, b = a[valid], b[valid]
+    if len(a) < 2 or np.all(a == a[0]) or np.all(b == b[0]):
+        return {"n": int(len(a)), "rho": None, "p_value": None}
+    result = stats.spearmanr(a, b)
+    rho = float(result.statistic)
+    p_value = float(result.pvalue)
+    return {"n": int(len(a)),
+            "rho": rho if np.isfinite(rho) else None,
+            "p_value": p_value if np.isfinite(p_value) else None}
 
 
 def friedman_test(conditions):

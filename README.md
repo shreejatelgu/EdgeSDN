@@ -712,6 +712,8 @@ Without the VM the console works for events, policy, audit and status. The dashb
 
 </details>
 
+PostgreSQL schema changes are applied through Flyway migrations; Hibernate validates the result and does not update the schema. For an existing database with no Flyway history, verify the JDBC host, database and schema first, then set `EDGE_FLYWAY_BASELINE_ON_MIGRATE=true` for the one-time startup to baseline at version 0 and apply the pending migrations. Leave it unset for normal startups.
+
 <details>
 <summary><b>Full closed loop (Ubuntu VM with Mininet and OpenDaylight)</b></summary>
 
