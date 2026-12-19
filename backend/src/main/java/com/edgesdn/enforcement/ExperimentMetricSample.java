@@ -48,10 +48,20 @@ public class ExperimentMetricSample {
     private String linkId;
 
     private Double utilization;
+
+    @Column(name = "throughput_mbps")
     private Double throughputMbps;
+
+    @Column(name = "latency_p50_ms")
     private Double latencyP50Ms;
+
+    @Column(name = "latency_p95_ms")
     private Double latencyP95Ms;
+
+    @Column(name = "latency_p99_ms")
     private Double latencyP99Ms;
+
+    @Column(name = "loss_pct")
     private Double lossPct;
 
     @Column(name = "event_marker", length = 80)

@@ -6,6 +6,9 @@ Behavioural changes are listed separately from docs/tests. Status tags:
 
 ## Unreleased
 
+### Bug fixes
+- Mapped RQ3 metric sample fields to the snake_case columns created by the PostgreSQL migration.
+
 ### Behavioural changes (all OFF by default; require EXPERIMENT_MODE=true + ADMIN + audit event)
 - Phase 3: six `controlMode` values (NO_ACTION, REACTIVE_THRESHOLD, EDGE_NO_TWIN_GATE,
   EDGE_EVENT_UNAWARE, EDGE_MANUAL, EDGE_AUTO). REACTIVE_THRESHOLD reroutes after N consecutive
